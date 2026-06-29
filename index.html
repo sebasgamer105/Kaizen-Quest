@@ -1,0 +1,2970 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#7C3AED">
+<title>Kaizen Quest — Tu Viaje de Progreso Personal</title>
+
+<!-- Supabase JS SDK (CDN) -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+/* ============================================================
+   KAIZEN QUEST — Hoja de estilos
+   Tema claro/oscuro con variables CSS. Estilo Duolingo.
+   ============================================================ */
+
+/* ---------- Variables de tema ---------- */
+:root{
+  --bg:#FBF7FF;
+  --bg-soft:#F2EBFF;
+  --surface:#FFFFFF;
+  --surface-2:#F7F3FE;
+  --text:#1F1934;
+  --text-soft:#6B6486;
+  --text-mute:#9A93B0;
+  --border:#ECE6FB;
+  --border-strong:#D9CFEF;
+
+  --primary:#7C3AED;
+  --primary-dark:#6428D6;
+  --primary-soft:#EFE6FF;
+  --accent:#FF7AAA;
+  --accent-soft:#FFE3EE;
+  --success:#22C55E;
+  --success-soft:#D7F6DF;
+  --warning:#F59E0B;
+  --warning-soft:#FEEACB;
+  --danger:#EF4444;
+  --danger-soft:#FBDADA;
+  --info:#3B82F6;
+  --gold:#FBBF24;
+
+  --xp:#3B82F6;
+  --coin:#F59E0B;
+
+  --lvl-1:#22C55E;
+  --lvl-2:#3B82F6;
+  --lvl-3:#F59E0B;
+  --lvl-4:#EF4444;
+
+  --shadow-sm:0 1px 2px rgba(31,25,52,.06);
+  --shadow:0 4px 14px rgba(31,25,52,.08);
+  --shadow-lg:0 14px 40px rgba(31,25,52,.16);
+  --radius:18px;
+  --radius-sm:12px;
+  --radius-pill:999px;
+  --t-fast:.18s ease;
+  --t:.32s cubic-bezier(.2,.8,.2,1);
+
+  --nav-h:68px;
+  --top-h:60px;
+  --max-w:880px;
+  --font:'Nunito','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
+}
+
+[data-theme="dark"]{
+  --bg:#0F0B1E;
+  --bg-soft:#171229;
+  --surface:#1A1430;
+  --surface-2:#221A3A;
+  --text:#F1ECFF;
+  --text-soft:#B5ABD6;
+  --text-mute:#7E749C;
+  --border:#2A2148;
+  --border-strong:#3A2E5E;
+
+  --primary:#A78BFA;
+  --primary-dark:#8B5CF6;
+  --primary-soft:#2C2350;
+  --accent:#FF9DBE;
+  --accent-soft:#3E2236;
+  --success-soft:#1C3A28;
+  --warning-soft:#3A2C12;
+  --danger-soft:#3E1F22;
+  --shadow:0 4px 14px rgba(0,0,0,.4);
+  --shadow-lg:0 14px 40px rgba(0,0,0,.55);
+}
+
+/* ---------- Reset ---------- */
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  overscroll-behavior-y:none;
+  transition:background var(--t),color var(--t);
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit;font-size:1rem;color:inherit}
+a{color:var(--primary);text-decoration:none}
+h1,h2,h3,h4{margin:0;font-weight:800;letter-spacing:-.02em}
+p{margin:0}
+ul{margin:0;padding:0;list-style:none}
+img{max-width:100%;display:block}
+
+/* ---------- Layout ---------- */
+#app{
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom));
+}
+.topbar{
+  position:sticky;top:0;z-index:50;
+  height:var(--top-h);
+  display:flex;align-items:center;gap:12px;
+  padding:0 16px;
+  background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+}
+.topbar .back{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--surface);box-shadow:var(--shadow-sm);font-size:1.1rem}
+.topbar .title{font-weight:800;font-size:1.05rem;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topbar .actions{display:flex;gap:6px}
+.topbar .icon-btn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--surface);box-shadow:var(--shadow-sm);font-size:1.05rem}
+
+.view{
+  max-width:var(--max-w);
+  margin:0 auto;
+  width:100%;
+  padding:18px 16px 30px;
+  animation:fade .35s ease;
+}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- Bottom nav ---------- */
+.bottomnav{
+  position:fixed;bottom:0;left:0;right:0;z-index:80;
+  height:calc(var(--nav-h) + env(safe-area-inset-bottom));
+  padding-bottom:env(safe-area-inset-bottom);
+  background:color-mix(in srgb,var(--surface) 94%,transparent);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-around;
+  max-width:520px;margin:0 auto;
+  border-radius:24px 24px 0 0;
+  box-shadow:0 -4px 20px rgba(31,25,52,.08);
+}
+.nav-item{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:8px 10px;border-radius:14px;
+  color:var(--text-mute);font-size:.7rem;font-weight:700;
+  transition:color var(--t-fast),transform var(--t-fast);
+  flex:1;min-width:0;
+}
+.nav-item .ico{font-size:1.4rem;line-height:1}
+.nav-item.active{color:var(--primary)}
+.nav-item.active .ico{transform:translateY(-1px) scale(1.1)}
+.nav-item:active{transform:scale(.92)}
+
+/* ---------- Stats chips (top) ---------- */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--surface);border:1px solid var(--border);
+  padding:8px 14px;border-radius:var(--radius-pill);
+  font-weight:800;font-size:.85rem;box-shadow:var(--shadow-sm);
+}
+.chip.xp{color:var(--xp);background:var(--surface)}
+.chip.coin{color:var(--coin)}
+.chip.lvl{color:var(--primary)}
+.chip.streak{color:var(--danger)}
+
+/* ---------- Cards ---------- */
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:16px;
+  box-shadow:var(--shadow-sm);
+  transition:transform var(--t-fast),box-shadow var(--t-fast);
+}
+.card.tappable:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.card.tappable:active{transform:scale(.99)}
+
+.section-title{font-size:1.1rem;margin:18px 2px 10px;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.section-title .left{display:flex;align-items:center;gap:8px}
+.section-title h2{font-size:1.05rem}
+.section-title .more{font-size:.78rem;color:var(--primary);font-weight:800}
+
+/* ---------- Hero (home) ---------- */
+.hero{
+  background:linear-gradient(135deg,var(--primary) 0%,var(--accent) 100%);
+  color:#fff;border-radius:24px;padding:22px 20px;
+  box-shadow:var(--shadow-lg);position:relative;overflow:hidden;
+}
+.hero::after{
+  content:"";position:absolute;right:-30px;top:-30px;width:160px;height:160px;
+  background:rgba(255,255,255,.12);border-radius:50%;
+}
+.hero::before{
+  content:"";position:absolute;right:30px;bottom:-50px;width:120px;height:120px;
+  background:rgba(255,255,255,.08);border-radius:50%;
+}
+.hero .hello{font-size:.85rem;opacity:.9;font-weight:700}
+.hero .name{font-size:1.6rem;font-weight:900;margin:2px 0 14px}
+.hero .stats{display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
+.hero .stat{background:rgba(255,255,255,.18);padding:8px 14px;border-radius:14px;font-weight:800;font-size:.85rem;backdrop-filter:blur(4px)}
+.hero .stat small{display:block;font-size:.7rem;font-weight:700;opacity:.85}
+.hero .lvl-bar{margin-top:14px;height:8px;background:rgba(255,255,255,.25);border-radius:8px;overflow:hidden;position:relative;z-index:1}
+.hero .lvl-bar > div{height:100%;background:#fff;border-radius:8px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+
+/* ---------- Progress bars ---------- */
+.pbar{height:10px;background:var(--surface-2);border-radius:10px;overflow:hidden;position:relative}
+.pbar > div{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--primary),var(--accent));transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.pbar.sm{height:6px}
+.pbar .label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:800;color:var(--text);mix-blend-mode:difference;filter:invert(1) brightness(1.5)}
+
+/* ---------- Goal list item ---------- */
+.goal-item{
+  display:flex;align-items:center;gap:14px;padding:14px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);box-shadow:var(--shadow-sm);
+  transition:transform var(--t-fast),box-shadow var(--t-fast);
+  position:relative;overflow:hidden;
+}
+.goal-item:active{transform:scale(.99)}
+.goal-item .icon{
+  width:46px;height:46px;border-radius:14px;display:grid;place-items:center;
+  font-size:1.4rem;color:#fff;flex-shrink:0;
+}
+.goal-item .body{flex:1;min-width:0}
+.goal-item .name{font-weight:800;font-size:1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.goal-item .meta{font-size:.78rem;color:var(--text-soft);margin-top:2px}
+.goal-item .pbar{margin-top:8px}
+.goal-item .pct{font-weight:800;color:var(--primary);font-size:.85rem;flex-shrink:0}
+
+/* ---------- World path (Duolingo style) ---------- */
+.world-view{padding:8px 0 30px}
+.world-header{
+  text-align:center;margin:6px 0 18px;
+}
+.world-header .badge{
+  display:inline-block;padding:6px 16px;border-radius:999px;
+  background:var(--primary-soft);color:var(--primary);font-weight:800;font-size:.78rem;
+  margin-bottom:8px;
+}
+.world-header h2{font-size:1.4rem}
+.world-header p{color:var(--text-soft);font-size:.9rem;margin-top:4px}
+
+.path{
+  position:relative;display:flex;flex-direction:column;align-items:center;
+  gap:8px;padding:10px 0;
+}
+.path-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.level-node{
+  position:relative;z-index:1;
+  width:78px;height:78px;border-radius:50%;
+  display:grid;place-items:center;
+  background:var(--surface);border:3px solid var(--border-strong);
+  box-shadow:var(--shadow);cursor:pointer;
+  transition:transform var(--t-fast),box-shadow var(--t-fast);
+  font-size:1.6rem;
+}
+.level-node:hover{transform:scale(1.05)}
+.level-node:active{transform:scale(.94)}
+.level-node.locked{opacity:.55;cursor:not-allowed;filter:grayscale(.4)}
+.level-node.completed{background:linear-gradient(135deg,var(--success),#16A34A);color:#fff;border-color:#16A34A}
+.level-node.current{background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;border-color:var(--primary-dark);animation:bounce 1.6s infinite}
+.level-node.canceled{background:var(--surface-2);opacity:.6}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.level-node .ring{
+  position:absolute;inset:-6px;border-radius:50%;
+  border:3px dashed var(--primary);opacity:.5;
+  animation:spin 8s linear infinite;
+}
+.level-node.current .ring{display:block}
+.level-node:not(.current) .ring{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.level-node .lbl{position:absolute;top:100%;margin-top:6px;font-size:.7rem;font-weight:800;color:var(--text);white-space:nowrap}
+.level-node .check{position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:50%;background:var(--success);color:#fff;display:grid;place-items:center;font-size:.8rem;font-weight:900;box-shadow:var(--shadow-sm)}
+.level-node .lock{position:absolute;top:-4px;right:-4px;font-size:.9rem}
+
+.path-row{display:flex;justify-content:center;width:100%;position:relative;height:100px;margin-bottom:6px}
+.path-row.left{justify-content:flex-start;padding-left:14%}
+.path-row.right{justify-content:flex-end;padding-right:14%}
+.path-row.center{justify-content:center}
+
+/* ---------- Forms ---------- */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:.82rem;font-weight:800;color:var(--text-soft);margin-bottom:6px}
+.field input,.field select,.field textarea{
+  width:100%;padding:12px 14px;border-radius:var(--radius-sm);
+  border:2px solid var(--border-strong);background:var(--surface);
+  transition:border-color var(--t-fast),box-shadow var(--t-fast);
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+  outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft);
+}
+.field textarea{resize:vertical;min-height:80px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+
+.choice-group{display:flex;gap:6px;flex-wrap:wrap}
+.choice{
+  padding:8px 14px;border-radius:var(--radius-pill);
+  background:var(--surface-2);border:2px solid var(--border);
+  font-weight:800;font-size:.82rem;color:var(--text-soft);
+  transition:all var(--t-fast);
+}
+.choice.selected{background:var(--primary);border-color:var(--primary);color:#fff}
+.choice:active{transform:scale(.95)}
+
+.color-pick{display:flex;gap:8px;flex-wrap:wrap}
+.color-pick .dot{
+  width:34px;height:34px;border-radius:50%;cursor:pointer;
+  border:3px solid transparent;transition:transform var(--t-fast);
+}
+.color-pick .dot:hover{transform:scale(1.1)}
+.color-pick .dot.selected{border-color:var(--text);transform:scale(1.15)}
+
+.icon-pick{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.icon-pick .item{
+  aspect-ratio:1;border-radius:10px;display:grid;place-items:center;
+  background:var(--surface-2);font-size:1.1rem;cursor:pointer;
+  transition:all var(--t-fast);
+}
+.icon-pick .item.selected{background:var(--primary);transform:scale(1.05)}
+
+/* ---------- Buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 20px;border-radius:14px;font-weight:800;font-size:.95rem;
+  transition:transform var(--t-fast),box-shadow var(--t-fast),filter var(--t-fast);
+  border:none;cursor:pointer;
+}
+.btn:active{transform:translateY(2px)}
+.btn-primary{background:var(--primary);color:#fff;box-shadow:0 4px 0 var(--primary-dark)}
+.btn-primary:active{box-shadow:0 1px 0 var(--primary-dark)}
+.btn-accent{background:var(--accent);color:#fff;box-shadow:0 4px 0 #D8608C}
+.btn-success{background:var(--success);color:#fff;box-shadow:0 4px 0 #15803D}
+.btn-danger{background:var(--danger);color:#fff;box-shadow:0 4px 0 #B91C1C}
+.btn-ghost{background:var(--surface-2);color:var(--text)}
+.btn-block{display:flex;width:100%}
+.btn-lg{padding:16px 26px;font-size:1.05rem}
+.btn-sm{padding:8px 14px;font-size:.82rem;border-radius:10px}
+
+/* ---------- Modal ---------- */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(15,11,30,.55);backdrop-filter:blur(4px);
+  display:flex;align-items:flex-end;justify-content:center;
+  animation:fade .25s ease;padding:0;
+}
+.modal{
+  background:var(--surface);width:100%;max-width:520px;
+  border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));
+  max-height:92vh;overflow-y:auto;
+  animation:slideUp .35s cubic-bezier(.2,.8,.2,1);
+  margin-bottom:env(safe-area-inset-bottom);
+}
+@media(min-width:560px){
+  .modal-backdrop{align-items:center;padding:20px}
+  .modal{border-radius:24px;margin-bottom:0}
+}
+@keyframes slideUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.modal-head h3{font-size:1.15rem}
+.modal-head .x{width:36px;height:36px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;font-size:1.1rem}
+
+/* ---------- Toast ---------- */
+#toast-container{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:300;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:100%;max-width:420px;padding:0 12px}
+.toast{
+  background:var(--text);color:var(--bg);
+  padding:12px 18px;border-radius:14px;font-weight:800;font-size:.9rem;
+  box-shadow:var(--shadow-lg);animation:toastIn .35s cubic-bezier(.2,.8,.2,1);
+  display:flex;align-items:center;gap:8px;max-width:100%;
+}
+.toast.success{background:var(--success);color:#fff}
+.toast.error{background:var(--danger);color:#fff}
+.toast.info{background:var(--primary);color:#fff}
+@keyframes toastIn{from{transform:translateY(-20px);opacity:0}to{transform:none;opacity:1}}
+
+/* ---------- Lists ---------- */
+.list-item{
+  display:flex;align-items:center;gap:12px;padding:12px 14px;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);
+  margin-bottom:8px;transition:transform var(--t-fast);
+}
+.list-item:active{transform:scale(.99)}
+.list-item .ico{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--surface-2);font-size:1.1rem;flex-shrink:0}
+.list-item .body{flex:1;min-width:0}
+.list-item .ttl{font-weight:800;font-size:.92rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list-item .sub{font-size:.76rem;color:var(--text-soft);margin-top:1px}
+.list-item .right{font-weight:800;font-size:.85rem;color:var(--primary);text-align:right}
+
+/* ---------- Tabs ---------- */
+.tabs{display:flex;gap:6px;background:var(--surface-2);padding:4px;border-radius:14px;margin-bottom:14px}
+.tab{flex:1;padding:8px;border-radius:10px;font-weight:800;font-size:.82rem;color:var(--text-soft);text-align:center;transition:all var(--t-fast)}
+.tab.active{background:var(--surface);color:var(--primary);box-shadow:var(--shadow-sm)}
+
+/* ---------- Badges / pills ---------- */
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:.7rem;font-weight:800}
+.pill.pending{background:var(--surface-2);color:var(--text-soft)}
+.pill.in-progress{background:var(--warning-soft);color:var(--warning)}
+.pill.completed{background:var(--success-soft);color:var(--success)}
+.pill.canceled{background:var(--danger-soft);color:var(--danger)}
+.pill.locked{background:var(--surface-2);color:var(--text-mute)}
+
+/* ---------- Charts ---------- */
+.chart-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow-sm);margin-bottom:14px}
+.chart-wrap h4{font-size:.95rem;margin-bottom:4px}
+.chart-wrap .sub{font-size:.78rem;color:var(--text-soft);margin-bottom:12px}
+canvas.chart{width:100%;height:180px;display:block}
+
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow-sm)}
+.stat-card .num{font-size:1.6rem;font-weight:900;color:var(--primary)}
+.stat-card .lbl{font-size:.78rem;color:var(--text-soft);font-weight:700}
+.stat-card .ico{font-size:1.2rem;margin-bottom:4px}
+
+/* ---------- Shop ---------- */
+.shop-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.shop-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;text-align:center;box-shadow:var(--shadow-sm);position:relative;transition:transform var(--t-fast)}
+.shop-card:active{transform:scale(.98)}
+.shop-card .preview{width:64px;height:64px;border-radius:16px;margin:0 auto 10px;display:grid;place-items:center;font-size:2rem;background:var(--surface-2)}
+.shop-card .nm{font-weight:800;font-size:.92rem}
+.shop-card .ds{font-size:.72rem;color:var(--text-soft);margin:2px 0 8px;min-height:30px}
+.shop-card .price{display:inline-flex;align-items:center;gap:4px;background:var(--warning-soft);color:var(--coin);font-weight:800;padding:5px 12px;border-radius:999px;font-size:.82rem}
+.shop-card.owned{opacity:.7}
+.shop-card .owned-tag{position:absolute;top:8px;right:8px;background:var(--success);color:#fff;font-size:.65rem;font-weight:800;padding:3px 8px;border-radius:999px}
+
+/* ---------- History ---------- */
+.timeline{position:relative;padding-left:18px}
+.timeline::before{content:"";position:absolute;left:5px;top:4px;bottom:4px;width:2px;background:var(--border-strong)}
+.tl-item{position:relative;padding:8px 0 14px 16px}
+.tl-item::before{content:"";position:absolute;left:-16px;top:14px;width:10px;height:10px;border-radius:50%;background:var(--primary);border:2px solid var(--surface)}
+.tl-item .when{font-size:.7rem;color:var(--text-mute);font-weight:700}
+.tl-item .what{font-size:.88rem;font-weight:700;margin-top:1px}
+.tl-item .meta{font-size:.74rem;color:var(--text-soft);margin-top:2px}
+.tl-item .xp{color:var(--xp);font-weight:800}
+.tl-item .coin{color:var(--coin);font-weight:800}
+
+/* ---------- Tutorial ---------- */
+.tut-overlay{position:fixed;inset:0;z-index:400;background:rgba(15,11,30,.7);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;animation:fade .3s ease}
+.tut-card{background:var(--surface);border-radius:24px;padding:28px 22px;max-width:380px;text-align:center;box-shadow:var(--shadow-lg)}
+.tut-card .emoji{font-size:3rem;margin-bottom:8px}
+.tut-card h3{font-size:1.3rem;margin-bottom:8px}
+.tut-card p{color:var(--text-soft);font-size:.92rem;margin-bottom:18px}
+.tut-dots{display:flex;justify-content:center;gap:6px;margin-bottom:14px}
+.tut-dots .d{width:8px;height:8px;border-radius:50%;background:var(--border-strong)}
+.tut-dots .d.active{background:var(--primary);width:22px;border-radius:4px}
+
+/* ---------- Empty states ---------- */
+.empty{text-align:center;padding:40px 20px;color:var(--text-soft)}
+.empty .emoji{font-size:3rem;margin-bottom:8px;opacity:.7}
+.empty h3{color:var(--text);margin-bottom:6px}
+.empty p{font-size:.88rem}
+.empty .btn{margin-top:14px}
+
+/* ---------- Misc ---------- */
+.fab{
+  position:fixed;bottom:calc(var(--nav-h) + 16px + env(safe-area-inset-bottom));right:18px;z-index:70;
+  width:56px;height:56px;border-radius:50%;
+  background:var(--primary);color:#fff;display:grid;place-items:center;
+  box-shadow:0 6px 0 var(--primary-dark),var(--shadow-lg);
+  font-size:1.6rem;font-weight:300;line-height:1;
+  transition:transform var(--t-fast);
+}
+.fab:active{transform:translateY(3px);box-shadow:0 3px 0 var(--primary-dark),var(--shadow-lg)}
+.fab.hide{display:none}
+
+.row{display:flex;align-items:center;gap:10px}
+.row.between{justify-content:space-between}
+.spacer{flex:1}
+.muted{color:var(--text-soft)}
+.tiny{font-size:.74rem;color:var(--text-mute);font-weight:700}
+.center{text-align:center}
+.mt-s{margin-top:6px}.mt-m{margin-top:12px}.mt-l{margin-top:20px}
+.mb-s{margin-bottom:6px}.mb-m{margin-bottom:12px}.mb-l{margin-bottom:20px}
+
+.switch{position:relative;width:46px;height:26px;background:var(--border-strong);border-radius:999px;cursor:pointer;transition:background var(--t-fast);flex-shrink:0}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform var(--t-fast);box-shadow:var(--shadow-sm)}
+.switch.on{background:var(--success)}
+.switch.on::after{transform:translateX(20px)}
+
+.search-bar{position:relative;margin-bottom:14px}
+.search-bar input{width:100%;padding:12px 14px 12px 40px;border-radius:14px;border:2px solid var(--border);background:var(--surface)}
+.search-bar .ico{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:1.1rem;color:var(--text-mute)}
+
+.divider{height:1px;background:var(--border);margin:14px 0}
+
+/* Confetti */
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:500;overflow:hidden}
+.confetti span{position:absolute;top:-20px;width:10px;height:14px;opacity:.9;animation:fall 2.4s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+
+/* Responsive tweaks */
+@media(min-width:640px){
+  .stat-grid{grid-template-columns:repeat(4,1fr)}
+  .shop-grid{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:380px){
+  .level-node{width:68px;height:68px;font-size:1.3rem}
+  .path-row{height:88px}
+}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar" id="topbar">
+    <button class="back" id="topbar-back" style="display:none" aria-label="Volver">‹</button>
+    <div class="title" id="topbar-title">Kaizen Quest</div>
+    <div class="actions" id="topbar-actions"></div>
+    <button class="icon-btn" id="sync-btn" onclick="handleSyncClick()" aria-label="Estado de sincronización" title="Estado de sincronización" style="font-size:.9rem;width:34px;height:34px">⚪</button>
+  </header>
+
+  <main id="main"></main>
+
+  <nav class="bottomnav" id="bottomnav">
+    <button class="nav-item active" data-view="home"><span class="ico">🏠</span><span>Inicio</span></button>
+    <button class="nav-item" data-view="goals"><span class="ico">🎯</span><span>Metas</span></button>
+    <button class="nav-item" data-view="stats"><span class="ico">📊</span><span>Stats</span></button>
+    <button class="nav-item" data-view="shop"><span class="ico">🛒</span><span>Tienda</span></button>
+    <button class="nav-item" data-view="settings"><span class="ico">⚙️</span><span>Ajustes</span></button>
+  </nav>
+
+  <button class="fab" id="fab" aria-label="Acción rápida">＋</button>
+</div>
+
+<div id="modal-root"></div>
+<div id="toast-container"></div>
+
+<script id="app-script">
+/* ============================================================
+   KAIZEN QUEST — Lógica de la aplicación
+   ============================================================ */
+"use strict";
+
+/* ---------- Constantes ---------- */
+const STORE_KEY = "kaizen_quest_v1";
+
+/* ---------- Supabase config ----------
+   Pega aquí tu URL y tu Publishable (anon) Key si cambias de proyecto.
+   Estos valores son públicos (no son secretos). El acceso está protegido
+   por las políticas RLS de la tabla user_data. */
+const SUPABASE_URL = "https://asusvpvbitnmrcwptdwi.supabase.co";
+const SUPABASE_KEY = "sb_publishable_bBupn55jHVdNjT5pqaR6vQ_T3FCigdt";
+let supabase = null;        // Cliente Supabase (se inicializa en initSupabase)
+let currentUser = null;     // Usuario autenticado actual (o null)
+let syncStatus = "offline"; // offline | syncing | synced | error
+let syncTimer = null;       // Debounce timer para subidas
+let lastSyncAt = 0;         // Timestamp de la última subida exitosa
+let isSyncingFromServer = false; // Bandera para no subir al recibir
+
+function initSupabase(){
+  try{
+    if(typeof window.supabase === "undefined" || !window.supabase.createClient){
+      console.warn("Supabase SDK no cargado. La app funcionará en modo local.");
+      return null;
+    }
+    supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    });
+    return supabase;
+  }catch(e){
+    console.error("Error inicializando Supabase:", e);
+    return null;
+  }
+}
+const COLORS = ["#7C3AED","#FF7AAA","#22C55E","#F59E0B","#3B82F6","#EF4444","#14B8A6","#EC4899","#8B5CF6","#F97316"];
+const ICONS_GOAL = ["🎯","📚","💪","🏃","✍️","🎸","🧠","💰","🎨","🍳","🌱","🧘","💼","⚖️","🛠️","⭐"];
+const ICONS_LEVEL = ["⭐","🔥","💎","🚀","📌","✅","🎯","💡","📦","🧩","⚡","🌟","📖","🏋️","🎨","💻"];
+const ICONS_WORLD = ["🌍","🌙","🌋","❄️","🌊","🌵","🌳","🏔️","🌈","🌃"];
+const CATEGORIES = ["Salud","Estudio","Trabajo","Hobby","Deporte","Finanzas","Casa","Social","Espiritual","Otro"];
+const DIFFICULTIES = ["Fácil","Medio","Difícil","Experto"];
+const EFFORTS = ["Muy poco","Poco","Medio","Bastante","Mucho"];
+
+/* ---------- Estado global ---------- */
+let state = null;
+let currentView = {name:"home", params:{}};
+let modalStack = [];
+
+/* ---------- Utilidades ---------- */
+const $ = (s, root=document) => root.querySelector(s);
+const $$ = (s, root=document) => Array.from(root.querySelectorAll(s));
+const uid = () => Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4);
+const todayKey = () => new Date().toISOString().slice(0,10);
+const fmtDate = (d) => new Date(d).toLocaleDateString("es-ES",{day:"2-digit",month:"short",year:"numeric"});
+const fmtDateTime = (d) => new Date(d).toLocaleDateString("es-ES",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
+const clamp = (n,a,b) => Math.max(a, Math.min(b, n));
+const escapeHTML = (s="") => String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function daysAgoKey(n){
+  const d = new Date(); d.setDate(d.getDate()-n);
+  return d.toISOString().slice(0,10);
+}
+
+/* ---------- Persistencia ---------- */
+function defaultState(){
+  return {
+    user:{ name:"Aventurero", level:1, totalXP:0, totalCoins:50, avatar:"🦊", theme:"light", settings:{sound:true, anim:true, tutorialDone:false} },
+    goals:[],
+    history:[],
+    shop:{
+      owned:["theme_default"],
+      activeTheme:"theme_default",
+      customRewards:[
+        {id:"r1", name:"30 min de descanso", cost:50, icon:"😴"},
+        {id:"r2", name:"Capítulo de mi serie", cost:80, icon:"📺"},
+        {id:"r3", name:"Salida especial", cost:200, icon:"🎉"}
+      ],
+      redeemed:[]
+    },
+    achievements:[]
+  };
+}
+
+const SHOP_ITEMS = [
+  {id:"theme_default", name:"Tema Clásico", desc:"El tema por defecto", cost:0, icon:"🎨", type:"theme"},
+  {id:"theme_ocean", name:"Océano", desc:"Tonos azules y frescos", cost:120, icon:"🌊", type:"theme"},
+  {id:"theme_sunset", name:"Atardecer", desc:"Cálidos naranjas y rosas", cost:120, icon:"🌅", type:"theme"},
+  {id:"theme_forest", name:"Bosque", desc:"Verdes naturales", cost:120, icon:"🌲", type:"theme"},
+  {id:"theme_dark", name:"Noche Estrella", desc:"Dark con destellos", cost:150, icon:"✨", type:"theme"},
+  {id:"avatar_cat", name:"Avatar Gato", desc:"Desbloquea 🐱", cost:80, icon:"🐱", type:"avatar"},
+  {id:"avatar_dragon", name:"Avatar Dragón", desc:"Desbloquea 🐉", cost:150, icon:"🐉", type:"avatar"},
+  {id:"avatar_unicorn", name:"Avatar Unicornio", desc:"Desbloquea 🦄", cost:200, icon:"🦄", type:"avatar"},
+  {id:"avatar_robot", name:"Avatar Robot", desc:"Desbloquea 🤖", cost:120, icon:"🤖", type:"avatar"},
+  {id:"fx_confetti", name:"Confeti Pro", desc:"Confeti extra en logros", cost:100, icon:"🎉", type:"fx"},
+  {id:"fx_glow", name:"Brillos", desc:"Efectos de resplandor", cost:90, icon:"💫", type:"fx"}
+];
+
+const AVATARS = ["🦊","🐱","🐉","🦄","🤖","🐼","🦁","🐸","🐯","🐨","🦉","🐧"];
+
+function load(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(!raw){ state = defaultState(); return; }
+    state = JSON.parse(raw);
+    // Merge faltantes
+    const d = defaultState();
+    state.user = Object.assign({}, d.user, state.user||{});
+    state.user.settings = Object.assign({}, d.user.settings, state.user.settings||{});
+    state.shop = Object.assign({}, d.shop, state.shop||{});
+    state.history = state.history || [];
+    state.goals = state.goals || [];
+    state.achievements = state.achievements || [];
+    // Marca de tiempo local para merge con servidor
+    state._localUpdatedAt = state._localUpdatedAt || Date.now();
+  }catch(e){
+    console.error("Error cargando estado:",e);
+    state = defaultState();
+  }
+}
+function save(){
+  // Siempre guarda en local
+  try{
+    state._localUpdatedAt = Date.now();
+    localStorage.setItem(STORE_KEY, JSON.stringify(state));
+  }catch(e){ console.error("Error guardando:",e); toast("No se pudo guardar","error"); }
+  // Si hay sesión activa, sincroniza con Supabase (debounced)
+  if(currentUser && supabase && !isSyncingFromServer){
+    scheduleSyncUpload();
+  }
+  updateSyncIndicator();
+}
+
+/* ============================================================
+   SUPABASE — Sincronización
+   ============================================================ */
+function scheduleSyncUpload(){
+  if(syncTimer) clearTimeout(syncTimer);
+  setSyncStatus("syncing");
+  syncTimer = setTimeout(()=>{ syncUpload().catch(err=>console.error(err)); }, 600);
+}
+function setSyncStatus(s){
+  syncStatus = s;
+  updateSyncIndicator();
+}
+function updateSyncIndicator(){
+  const el = $("#sync-indicator"); 
+  const map = {
+    offline: {icon:"⚪", text:"Local", color:"var(--text-mute)"},
+    syncing: {icon:"🔄", text:"Sincronizando…", color:"var(--warning)"},
+    synced:  {icon:"☁️", text:"Sincronizado", color:"var(--success)"},
+    error:   {icon:"⚠️", text:"Error de sync", color:"var(--danger)"}
+  };
+  const m = map[syncStatus] || map.offline;
+  if(el) el.innerHTML = `<span style="color:${m.color};font-weight:800">${m.icon} ${m.text}</span>`;
+  // Botón del topbar
+  const btn = $("#sync-btn");
+  if(btn){
+    btn.textContent = m.icon;
+    btn.style.color = m.color;
+    btn.title = currentUser ? (m.text + " — " + (currentUser.email||"")) : (m.text + " (sin sesión)");
+  }
+}
+function handleSyncClick(){
+  if(!supabase){ toast("Supabase no está disponible","info"); return; }
+  if(!currentUser){ openAuthModal("login"); return; }
+  syncNow();
+}
+async function syncUpload(){
+  if(!supabase || !currentUser) return;
+  try{
+    setSyncStatus("syncing");
+    const payload = JSON.parse(JSON.stringify(state));
+    delete payload._localUpdatedAt; // No subimos el sello interno
+    const { error } = await supabase
+      .from("user_data")
+      .upsert({
+        user_id: currentUser.id,
+        data: payload,
+        updated_at: new Date().toISOString()
+      }, { onConflict: "user_id" });
+    if(error) throw error;
+    lastSyncAt = Date.now();
+    setSyncStatus("synced");
+  }catch(e){
+    console.error("syncUpload error:", e);
+    setSyncStatus("error");
+  }
+}
+async function syncDownload(){
+  if(!supabase || !currentUser) return null;
+  try{
+    setSyncStatus("syncing");
+    const { data, error } = await supabase
+      .from("user_data")
+      .select("data, updated_at")
+      .eq("user_id", currentUser.id)
+      .maybeSingle();
+    if(error) throw error;
+    if(data && data.data){
+      lastSyncAt = Date.now();
+      setSyncStatus("synced");
+      return { data: data.data, serverUpdatedAt: new Date(data.updated_at).getTime() };
+    }
+    setSyncStatus("synced");
+    return null;
+  }catch(e){
+    console.error("syncDownload error:", e);
+    setSyncStatus("error");
+    return null;
+  }
+}
+/* Merge: si servidor tiene datos más recientes, usar servidor.
+   Si local tiene datos más recientes, mantener local y subir. */
+function mergeServerData(serverData, serverUpdatedAt){
+  const localUpdatedAt = state._localUpdatedAt || 0;
+  if(serverUpdatedAt > localUpdatedAt){
+    // Servidor más reciente: usarlo como fuente de verdad
+    isSyncingFromServer = true;
+    state = Object.assign(defaultState(), serverData);
+    state._localUpdatedAt = Date.now();
+    localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    isSyncingFromServer = false;
+    return true; // cambió
+  } else {
+    // Local más reciente o igual: subir
+    scheduleSyncUpload();
+    return false;
+  }
+}
+
+/* ---------- Historial ---------- */
+function logHistory(type, description, changes={}, entity={type:"",id:""}){
+  state.history.unshift({
+    id:uid(), date:new Date().toISOString(), type, description,
+    xp:changes.xp||0, coin:changes.coin||0, entity
+  });
+  if(state.history.length > 500) state.history = state.history.slice(0,500);
+}
+
+/* ---------- XP / Niveles ---------- */
+function xpForLevel(lvl){ return Math.round(80 * lvl + 20 * lvl * lvl); }
+function levelFromXP(xp){
+  let lvl = 1;
+  while(xp >= xpForLevel(lvl)) lvl++;
+  return lvl;
+}
+function xpProgress(xp){
+  const lvl = levelFromXP(xp);
+  const cur = xpForLevel(lvl-1);
+  const need = xpForLevel(lvl);
+  return { level:lvl, current: xp - cur, needed: need - cur, pct: clamp(((xp-cur)/(need-cur))*100,0,100) };
+}
+
+/* ---------- Cálculo de recompensas ---------- */
+function computeReward(level, amount, difficulty, effort){
+  const target = Math.max(1, level.target||1);
+  const ratio = clamp(amount/target, 0, 2);
+  const diffMap = {"Fácil":1, "Medio":1.3, "Difícil":1.7, "Experto":2.1};
+  const effortMap = {"Muy poco":.6, "Poco":.85, "Medio":1, "Bastante":1.25, "Mucho":1.5};
+  const baseXP = (level.xpReward||10);
+  const baseCoin = (level.coinReward||5);
+  const mult = (diffMap[difficulty]||1) * (effortMap[effort]||1);
+  const xp = Math.round(baseXP * (0.4 + 0.6*ratio) * mult);
+  const coin = Math.round(baseCoin * (0.4 + 0.6*ratio) * mult);
+  return { xp: Math.max(1,xp), coin: Math.max(0,coin) };
+}
+
+/* ---------- Helpers de búsqueda ---------- */
+function findGoal(id){ return state.goals.find(g=>g.id===id); }
+function findWorld(goalId, wid){ const g=findGoal(goalId); return g ? (g.worlds||[]).find(w=>w.id===wid) : null; }
+function findLevel(goalId, wid, lid){ const w=findWorld(goalId,wid); return w ? (w.levels||[]).find(l=>l.id===lid) : null; }
+
+/* ---------- Progreso ---------- */
+function levelProgress(level){
+  if(!level.completions || !level.completions.length) return {pct:0, done:0, target:level.target||1, status:level.status};
+  const done = level.completions.reduce((s,c)=>s + (c.amount||0), 0);
+  const target = Math.max(1, level.target||1);
+  let pct = clamp((done/target)*100, 0, 100);
+  if(level.status==="completed") pct = 100;
+  return {pct, done, target, status:level.status};
+}
+function worldProgress(world){
+  const levels = world.levels||[];
+  if(!levels.length) return {pct:0, done:0, total:0, status:"pending"};
+  const done = levels.filter(l=>l.status==="completed").length;
+  const pct = (done/levels.length)*100;
+  let status = "pending";
+  if(done === levels.length) status = "completed";
+  else if(done > 0) status = "in-progress";
+  return {pct, done, total:levels.length, status};
+}
+function goalProgress(goal){
+  const worlds = goal.worlds||[];
+  if(!worlds.length) return {pct:0, done:0, total:0, status:"pending"};
+  let total=0, done=0;
+  worlds.forEach(w=>{ total += (w.levels||[]).length; done += (w.levels||[]).filter(l=>l.status==="completed").length; });
+  let pct = total ? (done/total)*100 : 0;
+  let status = "pending";
+  if(total && done === total) status="completed";
+  else if(done>0) status="in-progress";
+  return {pct, done, total, status};
+}
+function overallProgress(){
+  let total=0, done=0;
+  state.goals.forEach(g=>{ const p=goalProgress(g); total+=p.total; done+=p.done; });
+  return {pct: total? (done/total)*100 : 0, done, total };
+}
+
+/* ---------- Mundo desbloqueado ---------- */
+function isWorldUnlocked(goal, idx){
+  if(idx===0) return true;
+  const prev = goal.worlds[idx-1];
+  if(!prev) return true;
+  return worldProgress(prev).status === "completed";
+}
+
+/* ---------- Toast ---------- */
+function toast(msg, type="info"){
+  const c = $("#toast-container");
+  const t = document.createElement("div");
+  t.className = "toast " + type;
+  t.innerHTML = msg;
+  c.appendChild(t);
+  setTimeout(()=>{ t.style.opacity="0"; t.style.transform="translateY(-10px)"; setTimeout(()=>t.remove(),300); }, 2600);
+}
+
+/* ---------- Confetti ---------- */
+function confetti(){
+  if(!state.user.settings.anim) return;
+  const c = document.createElement("div"); c.className="confetti";
+  const colors = ["#7C3AED","#FF7AAA","#22C55E","#F59E0B","#3B82F6","#EF4444"];
+  for(let i=0;i<60;i++){
+    const s = document.createElement("span");
+    s.style.left = Math.random()*100 + "vw";
+    s.style.background = colors[i%colors.length];
+    s.style.animationDelay = (Math.random()*0.5) + "s";
+    s.style.animationDuration = (1.8+Math.random()*1.2) + "s";
+    s.style.transform = `rotate(${Math.random()*360}deg)`;
+    c.appendChild(s);
+  }
+  document.body.appendChild(c);
+  setTimeout(()=>c.remove(), 3200);
+}
+
+/* ---------- Sound (simple WebAudio beeps) ---------- */
+let audioCtx = null;
+function beep(type="ok"){
+  if(!state.user.settings.sound) return;
+  try{
+    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(); const g = audioCtx.createGain();
+    o.connect(g); g.connect(audioCtx.destination);
+    const freqs = {ok:[523,659,784], win:[523,659,784,1047], err:[300,200], click:[600]};
+    const seq = freqs[type] || [500];
+    let t = audioCtx.currentTime;
+    seq.forEach((f,i)=>{ o.frequency.setValueAtTime(f, t+i*0.08); });
+    g.gain.setValueAtTime(0.08, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t+seq.length*0.08+0.1);
+    o.start(t); o.stop(t+seq.length*0.08+0.1);
+  }catch(e){}
+}
+
+/* ---------- Modales ---------- */
+function openModal(html, onMount){
+  const root = $("#modal-root");
+  const wrap = document.createElement("div");
+  wrap.className = "modal-backdrop";
+  wrap.innerHTML = `<div class="modal">${html}</div>`;
+  wrap.addEventListener("click", e=>{ if(e.target===wrap) closeModal(); });
+  root.appendChild(wrap);
+  modalStack.push(wrap);
+  if(onMount) onMount(wrap.querySelector(".modal"));
+  return wrap;
+}
+function closeModal(){
+  const m = modalStack.pop();
+  if(m){ m.style.opacity="0"; setTimeout(()=>m.remove(),200); }
+}
+
+/* ---------- Navegación ---------- */
+function setTopbar(title, showBack=false, actionsHTML=""){
+  $("#topbar-title").textContent = title;
+  $("#topbar-back").style.display = showBack ? "grid" : "none";
+  $("#topbar-actions").innerHTML = actionsHTML;
+}
+function navigate(view, params={}){
+  currentView = {name:view, params};
+  render();
+  window.scrollTo({top:0, behavior:"instant"});
+}
+function back(){
+  // Lógica de back simplificada: volver a home si estamos en subvista
+  const v = currentView.name;
+  if(v==="goal") navigate("goals");
+  else if(v==="world") { navigate("goal",{id:currentView.params.goalId}); }
+  else if(v==="level") { navigate("world",{goalId:currentView.params.goalId, worldId:currentView.params.worldId}); }
+  else navigate("home");
+}
+
+/* ---------- Render principal ---------- */
+function render(){
+  // Bottom nav active
+  $$(".nav-item").forEach(n=>{
+    const v = n.dataset.view;
+    n.classList.toggle("active", ["home","goals","stats","shop","settings","history"].includes(currentView.name) && (
+      (currentView.name==="home" && v==="home") ||
+      (currentView.name==="goals" && v==="goals") ||
+      (currentView.name==="stats" && v==="stats") ||
+      (currentView.name==="shop" && v==="shop") ||
+      (currentView.name==="settings" && v==="settings") ||
+      (currentView.name==="history" && v==="settings")
+    ));
+  });
+  // FAB visibility
+  const fab = $("#fab");
+  fab.style.display = (currentView.name==="goals" || currentView.name==="home") ? "grid" : "none";
+
+  switch(currentView.name){
+    case "home": renderHome(); break;
+    case "goals": renderGoals(); break;
+    case "goal": renderGoal(currentView.params.id); break;
+    case "world": renderWorld(currentView.params.goalId, currentView.params.worldId); break;
+    case "level": renderLevel(currentView.params.goalId, currentView.params.worldId, currentView.params.levelId); break;
+    case "stats": renderStats(); break;
+    case "shop": renderShop(); break;
+    case "history": renderHistory(); break;
+    case "settings": renderSettings(); break;
+    default: renderHome();
+  }
+}
+
+/* ============================================================
+   VISTA: HOME
+   ============================================================ */
+function renderHome(){
+  const xpInfo = xpProgress(state.user.totalXP);
+  setTopbar("🏠 Kaizen Quest", false, `<button class="icon-btn" onclick="navigate('history')">📜</button>`);
+  const overall = overallProgress();
+  const activeGoals = state.goals.filter(g=>g.status!=="completed" && g.status!=="canceled");
+  const todayDone = state.history.filter(h=>h.date.slice(0,10)===todayKey() && h.type==="complete").length;
+  const weekDone = state.history.filter(h=>h.type==="complete" && new Date(h.date)>=new Date(Date.now()-7*864e5)).length;
+
+  // Mensaje motivador según energía
+  const hr = new Date().getHours();
+  let greet = "¡Hola!";
+  if(hr<12) greet = "¡Buenos días!";
+  else if(hr<19) greet = "¡Buenas tardes!";
+  else greet = "¡Buenas noches!";
+
+  let html = `
+    <div class="view">
+      <div class="hero">
+        <div class="hello">${greet}</div>
+        <div class="name">${escapeHTML(state.user.name)} ${state.user.avatar}</div>
+        <div class="stats">
+          <div class="stat"><small>Nivel</small>${xpInfo.level}</div>
+          <div class="stat"><small>XP Total</small>${state.user.totalXP}</div>
+          <div class="stat"><small>Coins</small>🪙 ${state.user.totalCoins}</div>
+        </div>
+        <div class="lvl-bar"><div style="width:${xpInfo.pct}%"></div></div>
+        <div class="tiny" style="margin-top:6px;opacity:.85;color:#fff">${xpInfo.current}/${xpInfo.needed} XP para nivel ${xpInfo.level+1}</div>
+      </div>
+
+      <div class="chips">
+        <span class="chip xp">⚡ ${state.user.totalXP} XP</span>
+        <span class="chip coin">🪙 ${state.user.totalCoins}</span>
+        <span class="chip lvl">🏆 Nivel ${xpInfo.level}</span>
+        <span class="chip streak">🔥 ${todayDone} hoy</span>
+      </div>
+
+      <div class="section-title">
+        <div class="left"><h2>📊 Tu progreso general</h2></div>
+      </div>
+      <div class="card">
+        <div class="row between mb-s">
+          <span class="muted">Avance total</span>
+          <strong>${Math.round(overall.pct)}%</strong>
+        </div>
+        <div class="pbar"><div style="width:${overall.pct}%"></div></div>
+        <div class="row between mt-s">
+          <span class="tiny">${overall.done}/${overall.total} niveles completados</span>
+          <span class="tiny">${activeGoals.length} metas activas</span>
+        </div>
+      </div>
+
+      <div class="section-title">
+        <div class="left"><h2>🎯 Metas activas</h2></div>
+        <button class="more" onclick="navigate('goals')">Ver todas ›</button>
+      </div>
+      ${activeGoals.length ? activeGoals.slice(0,4).map(goalCardHTML).join("") : `
+        <div class="card center">
+          <div style="font-size:2.4rem">🌱</div>
+          <h3 style="margin:8px 0 4px">Aún no hay metas</h3>
+          <p class="muted" style="font-size:.88rem">Crea tu primera meta y comienza tu viaje.</p>
+          <button class="btn btn-primary mt-m" onclick="openGoalEditor()">＋ Crear meta</button>
+        </div>
+      `}
+
+      <div class="section-title">
+        <div class="left"><h2>📈 Resumen de la semana</h2></div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="ico">✅</div><div class="num">${weekDone}</div><div class="lbl">Niveles completados</div></div>
+        <div class="stat-card"><div class="ico">⚡</div><div class="num">${xpLastDays(7)}</div><div class="lbl">XP esta semana</div></div>
+        <div class="stat-card"><div class="ico">🪙</div><div class="num">${coinsLastDays(7)}</div><div class="lbl">Coins esta semana</div></div>
+        <div class="stat-card"><div class="ico">🔥</div><div class="num">${currentStreak()}</div><div class="lbl">Días seguidos</div></div>
+      </div>
+
+      <div class="section-title">
+        <div class="left"><h2>💬 Mensaje del día</h2></div>
+      </div>
+      <div class="card" style="background:linear-gradient(135deg,var(--primary-soft),var(--accent-soft));border:none">
+        <p style="font-weight:700;font-size:.95rem">${motivationalMessage()}</p>
+      </div>
+    </div>
+  `;
+  $("#main").innerHTML = html;
+}
+
+function xpLastDays(n){
+  const limit = Date.now()-n*864e5;
+  return state.history.filter(h=>h.type==="complete" && new Date(h.date)>=limit).reduce((s,h)=>s+(h.xp||0),0);
+}
+function coinsLastDays(n){
+  const limit = Date.now()-n*864e5;
+  return state.history.filter(h=>h.type==="complete" && new Date(h.date)>=limit).reduce((s,h)=>s+(h.coin||0),0);
+}
+function currentStreak(){
+  // días consecutivos con al menos 1 completado
+  let streak=0;
+  for(let i=0;i<60;i++){
+    const key = daysAgoKey(i);
+    const has = state.history.some(h=>h.type==="complete" && h.date.slice(0,10)===key);
+    if(has) streak++;
+    else if(i===0) continue; // hoy sin actividad no rompe racha hasta mañana
+    else break;
+  }
+  return streak;
+}
+function motivationalMessage(){
+  const msgs = [
+    "Cada pequeño paso cuenta. Hoy haz lo que puedas, sin presión.",
+    "El kaizen no es llegar lejos, es no parar. ¡Sigue así!",
+    "Tu energía de hoy define tu acción, no tu meta final.",
+    "Lo importante no es hacerlo perfecto, es hacerlo.",
+    "Un 1% mejor cada día te lleva lejos. ¡Tú puedes!",
+    "Descansar también es progreso. Sé amable contigo.",
+    "Las pequeñas victorias construyen grandes cambios.",
+    "No compitas con nadie, solo con quien fuiste ayer."
+  ];
+  return msgs[new Date().getDate() % msgs.length];
+}
+
+/* ============================================================
+   VISTA: METAS
+   ============================================================ */
+function renderGoals(){
+  setTopbar("🎯 Mis Metas", false, `<button class="icon-btn" onclick="navigate('history')">📜</button>`);
+  const filter = currentView.params.filter || "all";
+  const search = (currentView.params.search||"").toLowerCase();
+  const sort = currentView.params.sort || "recent";
+
+  let goals = [...state.goals];
+  if(filter==="active") goals = goals.filter(g=>g.status!=="completed" && g.status!=="canceled");
+  if(filter==="completed") goals = goals.filter(g=>g.status==="completed");
+  if(filter==="favorite") goals = goals.filter(g=>g.favorite);
+  if(search) goals = goals.filter(g=>g.name.toLowerCase().includes(search));
+  if(sort==="recent") goals.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  if(sort==="name") goals.sort((a,b)=>a.name.localeCompare(b.name));
+  if(sort==="progress") goals.sort((a,b)=>goalProgress(b).pct-goalProgress(a).pct);
+
+  let html = `<div class="view">
+    <div class="search-bar">
+      <span class="ico">🔍</span>
+      <input type="search" placeholder="Buscar metas..." value="${escapeHTML(currentView.params.search||"")}" oninput="updateGoalSearch(this.value)">
+    </div>
+    <div class="tabs">
+      <button class="tab ${filter==='all'?'active':''}" onclick="setGoalFilter('all')">Todas</button>
+      <button class="tab ${filter==='active'?'active':''}" onclick="setGoalFilter('active')">Activas</button>
+      <button class="tab ${filter==='completed'?'active':''}" onclick="setGoalFilter('completed')">Completas</button>
+      <button class="tab ${filter==='favorite'?'active':''}" onclick="setGoalFilter('favorite')">⭐</button>
+    </div>
+    <div class="row between mb-m">
+      <select class="btn btn-ghost btn-sm" onchange="setGoalSort(this.value)">
+        <option value="recent" ${sort==='recent'?'selected':''}>Recientes</option>
+        <option value="name" ${sort==='name'?'selected':''}>Nombre A-Z</option>
+        <option value="progress" ${sort==='progress'?'selected':''}>Más avance</option>
+      </select>
+      <button class="btn btn-primary btn-sm" onclick="openGoalEditor()">＋ Nueva meta</button>
+    </div>`;
+
+  if(!goals.length){
+    html += `<div class="empty"><div class="emoji">🎯</div><h3>Sin metas aún</h3><p>Crea tu primera meta y empieza a avanzar.</p><button class="btn btn-primary" onclick="openGoalEditor()">＋ Crear meta</button></div>`;
+  } else {
+    html += goals.map(goalCardHTML).join("");
+  }
+  html += `</div>`;
+  $("#main").innerHTML = html;
+}
+function updateGoalSearch(v){ currentView.params.search = v; renderGoals(); }
+function setGoalFilter(f){ currentView.params.filter = f; renderGoals(); }
+function setGoalSort(s){ currentView.params.sort = s; renderGoals(); }
+
+function goalCardHTML(g){
+  const p = goalProgress(g);
+  return `<div class="goal-item card tappable" onclick="navigate('goal',{id:'${g.id}'})">
+    <div class="icon" style="background:${g.color||'var(--primary)'}">${g.icon||'🎯'}</div>
+    <div class="body">
+      <div class="row between">
+        <div class="name">${g.favorite?'⭐ ':''}${escapeHTML(g.name)}</div>
+        <span class="pill ${p.status}">${statusLabel(p.status)}</span>
+      </div>
+      <div class="meta">${g.category||'General'} · ${p.done}/${p.total} niveles</div>
+      <div class="pbar sm"><div style="width:${p.pct}%"></div></div>
+    </div>
+    <div class="pct">${Math.round(p.pct)}%</div>
+  </div>`;
+}
+function statusLabel(s){
+  return {pending:"Pendiente","in-progress":"En progreso",completed:"Completado",canceled:"Cancelado",locked:"Bloqueado"}[s]||s;
+}
+
+/* ============================================================
+   VISTA: META (mundos)
+   ============================================================ */
+function renderGoal(id){
+  const g = findGoal(id);
+  if(!g){ navigate("goals"); return; }
+  const p = goalProgress(g);
+  setTopbar(g.icon+" "+g.name, true, `
+    <button class="icon-btn" onclick="toggleFavorite('${g.id}')">${g.favorite?'⭐':'☆'}</button>
+    <button class="icon-btn" onclick="openGoalEditor('${g.id}')">✏️</button>
+    <button class="icon-btn" onclick="openGoalMenu('${g.id}')">⋯</button>
+  `);
+  let html = `<div class="view">
+    <div class="card" style="background:linear-gradient(135deg,${g.color||'var(--primary)'}22,transparent);border-color:${g.color||'var(--primary)'}44">
+      <div class="row between">
+        <h2 style="font-size:1.3rem">${g.icon||'🎯'} ${escapeHTML(g.name)}</h2>
+        <span class="pill ${p.status}">${statusLabel(p.status)}</span>
+      </div>
+      ${g.description?`<p class="muted mt-s" style="font-size:.9rem">${escapeHTML(g.description)}</p>`:""}
+      <div class="row between mt-m">
+        <span class="tiny">${g.category||'General'} · ${g.date?('📅 '+fmtDate(g.date)):''}</span>
+        <strong>${Math.round(p.pct)}%</strong>
+      </div>
+      <div class="pbar mt-s"><div style="width:${p.pct}%"></div></div>
+      <div class="row between mt-s">
+        <span class="tiny">${p.done}/${p.total} niveles · ${g.worlds.length} mundos</span>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <div class="left"><h2>🌍 Mundos / Etapas</h2></div>
+      <button class="more" onclick="openWorldEditor('${g.id}')">＋ Mundo</button>
+    </div>`;
+
+  if(!g.worlds.length){
+    html += `<div class="empty"><div class="emoji">🌍</div><h3>Sin mundos</h3><p>Crea mundos para organizar los niveles de esta meta.</p><button class="btn btn-primary" onclick="openWorldEditor('${g.id}')">＋ Crear mundo</button></div>`;
+  } else {
+    g.worlds.forEach((w,idx)=>{
+      const wp = worldProgress(w);
+      const unlocked = isWorldUnlocked(g, idx);
+      html += `<div class="goal-item card tappable ${!unlocked?'locked':''}" onclick="${unlocked?`navigate('world',{goalId:'${g.id}',worldId:'${w.id}'})`:`toast('Completa el mundo anterior para desbloquear','info')`}">
+        <div class="icon" style="background:${unlocked?(w.color||'#3B82F6'):'var(--surface-2)'}">${w.icon||'🌍'}</div>
+        <div class="body">
+          <div class="row between">
+            <div class="name">${w.icon||'🌍'} ${escapeHTML(w.name||('Mundo '+(idx+1)))}</div>
+            <span class="pill ${unlocked?wp.status:'locked'}">${unlocked?statusLabel(wp.status):'🔒'}</span>
+          </div>
+          <div class="meta">${wp.done}/${wp.total} niveles</div>
+          <div class="pbar sm"><div style="width:${wp.pct}%"></div></div>
+        </div>
+        <div class="pct">${Math.round(wp.pct)}%</div>
+      </div>`;
+    });
+  }
+  html += `</div>`;
+  $("#main").innerHTML = html;
+}
+
+function toggleFavorite(id){
+  const g = findGoal(id); if(!g) return;
+  g.favorite = !g.favorite; save();
+  render(); toast(g.favorite?"⭐ Añadida a favoritos":"☆ Quitada de favoritos","info");
+}
+
+function openGoalMenu(id){
+  const g = findGoal(id);
+  openModal(`
+    <div class="modal-head"><h3>Opciones de meta</h3><button class="x" onclick="closeModal()">✕</button></div>
+    <button class="btn btn-ghost btn-block mb-s" onclick="closeModal();openGoalEditor('${id}')">✏️ Editar</button>
+    <button class="btn btn-ghost btn-block mb-s" onclick="closeModal();duplicateGoal('${id}')">📋 Duplicar</button>
+    <button class="btn btn-ghost btn-block mb-s" onclick="closeModal();exportGoal('${id}')">⬇️ Exportar meta</button>
+    ${g.status!=='completed'?`<button class="btn btn-success btn-block mb-s" onclick="closeModal();markGoalStatus('${id}','completed')">✅ Marcar completada</button>`:`<button class="btn btn-ghost btn-block mb-s" onclick="closeModal();markGoalStatus('${id}','in-progress')">↩️ Reactivar</button>`}
+    <button class="btn btn-danger btn-block" onclick="closeModal();confirmDeleteGoal('${id}')">🗑️ Borrar</button>
+  `);
+}
+function duplicateGoal(id){
+  const g = findGoal(id); if(!g) return;
+  const copy = JSON.parse(JSON.stringify(g));
+  copy.id = uid(); copy.name = g.name + " (copia)"; copy.createdAt = Date.now();
+  copy.worlds = copy.worlds.map(w=>({ ...w, id:uid(), levels:w.levels.map(l=>({ ...l, id:uid(), completions:[], status:"pending" })) }));
+  state.goals.push(copy); save();
+  logHistory("duplicate","Duplicó la meta: "+g.name, {}, {type:"goal",id:g.id});
+  toast("📋 Meta duplicada","success"); render();
+}
+function markGoalStatus(id, status){
+  const g = findGoal(id); if(!g) return;
+  g.status = status; save(); render(); toast("Estado actualizado","success");
+}
+function exportGoal(id){
+  const g = findGoal(id);
+  const blob = new Blob([JSON.stringify(g,null,2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `meta_${g.name.replace(/\s+/g,"_")}.json`;
+  a.click();
+  toast("⬇️ Meta exportada","success");
+}
+function confirmDeleteGoal(id){
+  const g = findGoal(id);
+  openModal(`
+    <div class="modal-head"><h3>¿Borrar meta?</h3><button class="x" onclick="closeModal()">✕</button></div>
+    <p class="muted mb-m">Se borrará "<strong>${escapeHTML(g.name)}</strong>" y todos sus mundos, niveles e historial asociado. Esta acción no se puede deshacer.</p>
+    <div class="row" style="gap:10px">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-danger" style="flex:1" onclick="deleteGoal('${id}')">Borrar</button>
+    </div>
+  `);
+}
+function deleteGoal(id){
+  const idx = state.goals.findIndex(g=>g.id===id);
+  if(idx<0) return;
+  const g = state.goals[idx];
+  state.goals.splice(idx,1);
+  logHistory("delete","Borró la meta: "+g.name, {}, {type:"goal",id});
+  save(); closeModal(); navigate("goals"); toast("🗑️ Meta borrada","success");
+}
+
+/* ============================================================
+   EDITOR DE META
+   ============================================================ */
+let _goalEdit = null;
+function openGoalEditor(id){
+  const g = id ? findGoal(id) : null;
+  _goalEdit = g ? JSON.parse(JSON.stringify(g)) : {
+    name:"", description:"", category:CATEGORIES[0], color:COLORS[0], icon:ICONS_GOAL[0], date:"", status:"pending", favorite:false,
+    worlds:[]
+  };
+  openModal(`
+    <div class="modal-head"><h3>${g?'Editar meta':'Nueva meta'}</h3><button class="x" onclick="closeModal()">✕</button></div>
+    <div class="field">
+      <label>Nombre *</label>
+      <input id="g-name" value="${escapeHTML(_goalEdit.name)}" placeholder="Ej: Aprender guitarra">
+    </div>
+    <div class="field">
+      <label>Descripción (opcional)</label>
+      <textarea id="g-desc" placeholder="¿Qué quieres lograr?">${escapeHTML(_goalEdit.description||"")}</textarea>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Categoría</label>
+        <select id="g-cat">${CATEGORIES.map(c=>`<option ${c===_goalEdit.category?'selected':''}>${c}</option>`).join("")}</select>
+      </div>
+      <div class="field">
+        <label>Fecha objetivo (opcional)</label>
+        <input type="date" id="g-date" value="${_goalEdit.date||''}">
+      </div>
+    </div>
+    <div class="field">
+      <label>Color</label>
+      <div class="color-pick" id="g-colors">
+        ${COLORS.map(c=>`<div class="dot ${c===_goalEdit.color?'selected':''}" data-color="${c}" style="background:${c}"></div>`).join("")}
+      </div>
+    </div>
+    <div class="field">
+      <label>Icono</label>
+      <div class="icon-pick" id="g-icons">
+        ${ICONS_GOAL.map(i=>`<div class="item ${i===_goalEdit.icon?'selected':''}" data-icon="${i}">${i}</div>`).join("")}
+      </div>
+    </div>
+    <button class="btn btn-primary btn-block btn-lg" onclick="saveGoal('${id||""}')">💾 Guardar</button>
+  `, (m)=>{
+    // Bind color/icon selection
+    $$(".dot", m).forEach(d=>d.onclick=()=>{
+      $$(".dot", m).forEach(x=>x.classList.remove("selected"));
+      d.classList.add("selected"); _goalEdit.color = d.dataset.color;
+    });
+    $$(".item", m).forEach(d=>d.onclick=()=>{
+      $$(".item", m).forEach(x=>x.classList.remove("selected"));
+      d.classList.add("selected"); _goalEdit.icon = d.dataset.icon;
+    });
+  });
+}
+function saveGoal(id){
+  const name = $("#g-name").value.trim();
+  if(!name){ toast("Ponle un nombre a la meta","error"); return; }
+  _goalEdit.name = name;
+  _goalEdit.description = $("#g-desc").value.trim();
+  _goalEdit.category = $("#g-cat").value;
+  _goalEdit.date = $("#g-date").value;
+
+  if(id){
+    const g = findGoal(id);
+    Object.assign(g, _goalEdit);
+    logHistory("edit","Editó la meta: "+g.name, {}, {type:"goal",id});
+  } else {
+    _goalEdit.id = uid();
+    _goalEdit.createdAt = Date.now();
+    state.goals.push(_goalEdit);
+    logHistory("create","Creó la meta: "+_goalEdit.name, {}, {type:"goal",id:_goalEdit.id});
+  }
+  save(); closeModal(); toast("✅ Meta guardada","success"); render();
+}
+
+/* ============================================================
+   EDITOR DE MUNDO
+   ============================================================ */
+let _worldEdit = null;
+function openWorldEditor(goalId, wid){
+  const g = findGoal(goalId); if(!g) return;
+  const w = wid ? findWorld(goalId, wid) : null;
+  _worldEdit = w ? JSON.parse(JSON.stringify(w)) : {
+    name:"", description:"", color:COLORS[1], icon:ICONS_WORLD[0], levels:[]
+  };
+  openModal(`
+    <div class="modal-head"><h3>${w?'Editar mundo':'Nuevo mundo'}</h3><button class="x" onclick="closeModal()">✕</button></div>
+    <div class="field">
+      <label>Nombre *</label>
+      <input id="w-name" value="${escapeHTML(_worldEdit.name)}" placeholder="Ej: Mundo 1 - Fundamentos">
+    </div>
+    <div class="field">
+      <label>Descripción (opcional)</label>
+      <textarea id="w-desc">${escapeHTML(_worldEdit.description||"")}</textarea>
+    </div>
+    <div class="field">
+      <label>Color</label>
+      <div class="color-pick" id="w-colors">
+        ${COLORS.map(c=>`<div class="dot ${c===_worldEdit.color?'selected':''}" data-color="${c}" style="background:${c}"></div>`).join("")}
+      </div>
+    </div>
+    <div class="field">
+      <label>Icono</label>
+      <div class="icon-pick" id="w-icons">
+        ${ICONS_WORLD.map(i=>`<div class="item ${i===_worldEdit.icon?'selected':''}" data-icon="${i}">${i}</div>`).join("")}
+      </div>
+    </div>
+    <button class="btn btn-primary btn-block btn-lg" onclick="saveWorld('${goalId}','${wid||""}')">💾 Guardar</button>
+  `, (m)=>{
+    $$(".dot", m).forEach(d=>d.onclick=()=>{
+      $$(".dot", m).forEach(x=>x.classList.remove("selected"));
+      d.classList.add("selected"); _worldEdit.color = d.dataset.color;
+    });
+    $$(".item", m).forEach(d=>d.onclick=()=>{
+      $$(".item", m).forEach(x=>x.classList.remove("selected"));
+      d.classList.add("selected"); _worldEdit.icon = d.dataset.icon;
+    });
+  });
+}
+function saveWorld(goalId, wid){
+  const name = $("#w-name").value.trim();
+  if(!name){ toast("Ponle un nombre al mundo","error"); return; }
+  _worldEdit.name = name;
+  _worldEdit.description = $("#w-desc").value.trim();
+  const g = findGoal(goalId);
+  if(wid){
+    const w = findWorld(goalId, wid);
+    Object.assign(w, _worldEdit);
+    logHistory("edit","Editó el mundo: "+w.name, {}, {type:"world",id:wid});
+  } else {
+    _worldEdit.id = uid();
+    g.worlds.push(_worldEdit);
+    logHistory("create","Creó el mundo: "+_worldEdit.name+" en "+g.name, {}, {type:"world",id:_worldEdit.id});
+  }
+  save(); closeModal(); toast("✅ Mundo guardado","success"); render();
+}
+
+/* ============================================================
+   VISTA: MUNDO (camino de niveles Duolingo)
+   ============================================================ */
+function renderWorld(goalId, worldId){
+  const g = findGoal(goalId); if(!g){ navigate("goals"); return; }
+  const w = findWorld(goalId, worldId); if(!w){ navigate("goal",{id:goalId}); return; }
+  const wp = worldProgress(w);
+  setTopbar(w.icon+" "+w.name, true, `
+    <button class="icon-btn" onclick="openWorldEditor('${goalId}','${worldId}')">✏️</button>
+    <button class="icon-btn" onclick="openWorldMenu('${goalId}','${worldId}')">⋯</button>
+  `);
+
+  // Encuentra el siguiente nivel "actual"
+  const levels = w.levels||[];
+  const firstPendingIdx = levels.findIndex(l=>l.status==="pending" || l.status==="in-progress");
+
+  // SVG path (decorativo)
+  let pathD = "";
+  const offsets = levels.map((_,i)=>{
+    // Alternar izq, centro, der, centro
+    return [0,1,0,-1,0,1,0,-1][i%8];
+  });
+
+  let html = `<div class="view world-view">
+    <div class="world-header">
+      <div class="badge">Mundo de ${escapeHTML(g.name)}</div>
+      <h2>${w.icon||'🌍'} ${escapeHTML(w.name)}</h2>
+      ${w.description?`<p>${escapeHTML(w.description)}</p>`:""}
+      <div class="pbar mt-m" style="max-width:300px;margin:14px auto 0"><div style="width:${wp.pct}%"></div></div>
+      <div class="tiny mt-s">${wp.done}/${wp.total} niveles · ${Math.round(wp.pct)}%</div>
+    </div>
+
+    <div class="path" id="path">
+      <svg class="path-svg" id="path-svg" preserveAspectRatio="none"></svg>
+      ${levels.length===0 ? `
+        <div class="empty" style="margin:30px 0">
+          <div class="emoji">⭐</div>
+          <h3>Sin niveles</h3>
+          <p>Añade niveles para empezar tu camino.</p>
+          <button class="btn btn-primary" onclick="openLevelEditor('${goalId}','${worldId}')">＋ Crear nivel</button>
+        </div>
+      ` : levels.map((l,i)=>{
+        const lp = levelProgress(l);
+        const isCurrent = i===firstPendingIdx;
+        const isLocked = false; // Todos los niveles disponibles (flexibilidad)
+        let cls = "level-node";
+        if(l.status==="completed") cls += " completed";
+        else if(isCurrent) cls += " current";
+        else if(l.status==="canceled") cls += " canceled";
+        if(isLocked) cls += " locked";
+
+        // Posición horizontal: izq/centro/der
+        const offset = offsets[i];
+        let rowCls = "path-row";
+        if(offset===-1) rowCls += " left";
+        else if(offset===1) rowCls += " right";
+        else rowCls += " center";
+
+        return `<div class="${rowCls}">
+          <div class="${cls}" onclick="navigate('level',{goalId:'${goalId}',worldId:'${worldId}',levelId:'${l.id}'})">
+            ${l.status==="completed"?`<div class="check">✓</div>`:""}
+            ${l.icon||'⭐'}
+            ${isCurrent?`<div class="ring"></div>`:""}
+            <div class="lbl">${escapeHTML(l.name)}</div>
+          </div>
+        </div>`;
+      }).join("")}
+    </div>
+
+    <div class="section-title">
+      <div class="left"><h2>⭐ Niveles</h2></div>
+      <button class="more" onclick="openLevelEditor('${goalId}','${worldId}')">＋ Nivel</button>
+    </div>
+    ${levels.map(l=>{
+      const lp = levelProgress(l);
+      return `<div class="list-item" onclick="navigate('level',{goalId:'${goalId}',worldId:'${worldId}',levelId:'${l.id}'})">
+        <div class="ico">${l.icon||'⭐'}</div>
+        <div class="body">
+          <div class="ttl">${escapeHTML(l.name)}</div>
+          <div class="sub">${l.category||'General'} · ${l.difficulty||'Medio'} · ${lp.done}/${lp.target} ${l.unit||''}</div>
+        </div>
+        <div class="right">
+          <span class="pill ${l.status}">${statusLabel(l.status)}</span>
+          <div class="tiny mt-s">⚡${l.xpReward||0} · 🪙${l.coinReward||0}</div>
+        </div>
+      </div>`;
+    }).join("")}
+  </div>`;
+
+  $("#main").innerHTML = html;
+  // Dibujar SVG path entre nodos
+  drawPathSVG();
+}
+
+function drawPathSVG(){
+  // Pequeño: dibuja una curva decorativa que conecta los nodos
+  setTimeout(()=>{
+    const svg = $("#path-svg"); if(!svg) return;
+    const path = $("#path");
+    const rows = $$(".path-row", path);
+    if(!rows.length) return;
+    const w = path.offsetWidth, h = path.offsetHeight;
+    svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    let d = "";
+    rows.forEach((r,i)=>{
+      const node = $(".level-node", r);
+      if(!node) return;
+      const nr = r.getBoundingClientRect();
+      const pr = path.getBoundingClientRect();
+      const cx = nr.left - pr.left + nr.width/2;
+      const cy = nr.top - pr.top + nr.height/2;
+      if(i===0) d += `M ${cx} ${cy}`;
+      else {
+        const prev = rows[i-1].getBoundingClientRect();
+        const pcx = prev.left - pr.left + prev.width/2;
+        const pcy = prev.top - pr.top + prev.height/2;
+        const my = (pcy+cy)/2;
+        d += ` Q ${pcx} ${my} ${(pcx+cx)/2} ${my} Q ${cx} ${my} ${cx} ${cy}`;
+      }
+    });
+    svg.innerHTML = `<path d="${d}" stroke="var(--border-strong)" stroke-width="6" stroke-dasharray="2 10" stroke-linecap="round" fill="none" opacity=".7"/>`;
+  }, 50);
+}
+
+function openWorldMenu(goalId, worldId){
+  const w = findWorld(goalId, worldId);
+  openModal(`
+    <div class="modal-head"><h3>Opciones de mundo</h3><button class="x" onclick="closeModal()">✕</button></div>
+    <button class="btn btn-ghost btn-block mb-s" onclick="closeModal();openWorldEditor('${goalId}','${worldId}')">✏️ Editar</button>
+    <button class="btn btn-ghost btn-block mb-s" onclick="closeModal();duplicateWorld('${goalId}','${worldId}')">📋 Duplicar</button>
+    <button class="btn btn-danger btn-block" onclick="closeModal();confirmDeleteWorld('${goalId}','${worldId}')">🗑️ Borrar</button>
+  `);
+}
+function duplicateWorld(goalId, worldId){
+  const g = findGoal(goalId); const w = findWorld(goalId, worldId);
+  if(!w) return;
+  const copy = JSON.parse(JSON.stringify(w));
+  copy.id = uid(); copy.name = w.name + " (copia)";
+  copy.levels = copy.levels.map(l=>({ ...l, id:uid(), completions:[], status:"pending" }));
+  g.worlds.push(copy); save();
+  logHistory("duplicate","Duplicó el mundo: "+w.name, {}, {type:"world",id});
+  toast("📋 Mundo duplicado","success"); render();
+}
+function confirmDeleteWorld(goalId, worldId){
+  const w = findWorld(goalId, worldId);
+  openModal(`
+    <div class="modal-head"><h3>¿Borrar mundo?</h3><button class="x" onclick="closeModal()">✕</button></div>
+    <p class="muted mb-m">Se borrará "<strong>${escapeHTML(w.name)}</strong>" y todos sus niveles. Esta acción no se puede deshacer.</p>
+    <div class="row" style="gap:10px">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-danger" style="flex:1" onclick="deleteWorld('${goalId}','${worldId}')">Borrar</button>
+    </div>
+  `);
+}
+function deleteWorld(goalId, worldId){
+  const g = findGoal(goalId); const idx = g.worlds.findIndex(w=>w.id===worldId);
+  if(idx<0) return;
+  const w = g.worlds[idx];
+  g.worlds.splice(idx,1); save();
+  logHistory("delete","Borró el mundo: "+w.name, {}, {type:"world",id});
+  closeModal(); navigate("goal",{id:goalId}); toast("🗑️ Mundo borrado","success");
+}
+
+/* ============================================================
+   EDITOR DE NIVEL
+   ============================================================ */
+let _levelEdit = null;
+function openLevelEditor(goalId, worldId, lid){
+  const w = findWorld(goalId, worldId); if(!w) return;
+  const l = lid ? findLevel(goalId, worldId, lid) : null;
+  _levelEdit = l ? JSON.parse(JSON.stringify(l)) : {
+    name:"", target:1, unit:"veces", category:CATEGORIES[0],
+    difficulty:"Medio", effort:"Medio", xpReward:10, coinReward:5,
+    status:"pending", notes:"", repeatable:false, icon:ICONS_LEVEL[0],
+    completions:[]
+  };
+  openModal(`
+    <div class="modal-head"><h3>${l?'Editar nivel':'Nuevo nivel'}</h3><button class="x" onclick="closeModal()">✕</button></div>
+    <div class="field">
+      <label>Nombre *</label>
+      <input id="l-name" value="${escapeHTML(_levelEdit.name)}" placeholder="Ej: Sentadillas, Leer 10 páginas...">
+    </div>
+    <div class="field-row-3">
+      <div class="field">
+        <label>Cantidad objetivo</label>
+        <input type="number" id="l-target" min="1" value="${_levelEdit.target}">
+      </div>
+      <div class="field">
+        <label>Unidad</label>
+        <input id="l-unit" value="${escapeHTML(_levelEdit.unit||'')}" placeholder="veces">
+      </div>
+      <div class="field">
+        <label>XP recompensa</label>
+        <input type="number" id="l-xp" min="0" value="${_levelEdit.xpReward}">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Categoría</label>
+        <select id="l-cat">${CATEGORIES.map(c=>`<option ${c===_levelEdit.category?'selected':''}>${c}</option>`).join("")}</select>
+      </div>
+      <div class="field">
+        <label>Coins recompensa</label>
+        <input type="number" id="l-coin" min="0" value="${_levelEdit.coinReward}">
+      </div>
+    </div>
+    <div class="field">
+      <label>Dificultad</label>
+      <div class="choice-group" id="l-diff">
+        ${DIFFICULTIES.map(d=>`<button class="choice ${d===_levelEdit.difficulty?'selected':''}" data-v="${d}">${d}</button>`).join("")}
+      </div>
+    </div>
+    <div class="field">
+      <label>Efuerzo base</label>
+      <div class="choice-group" id="l-eff">
+        ${EFFORTS.map(d=>`<button class="choice ${d===_levelEdit.effort?'selected':''}" data-v="${d}">${d}</button>`).join("")}
+      </div>
+    </div>
+    <div class="field">
+      <label>Icono</label>
+      <div class="icon-pick" id="l-icons">
+        ${ICONS_LEVEL.map(i=>`<div class="item ${i===_levelEdit.icon?'selected':''}" data-icon="${i}">${i}</div>`).join("")}
+      </div>
+    </div>
+    <div class="field">
+      <label>Notas (opcional)</label>
+      <textarea id="l-notes" placeholder="Detalles, contexto,_recordatorios...">${escapeHTML(_levelEdit.notes||"")}</textarea>
+    </div>
+    <div class="field">
+      <label>Tipo</label>
+      <div class="choice-group" id="l-rep">
+        <button class="choice ${!_levelEdit.repeatable?'selected':''}" data-v="false">Una sola vez</button>
+        <button class="choice ${_levelEdit.repeatable?'selected':''}" data-v="true">Repetible</button>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-block btn-lg" onclick="saveLevel('${goalId}','${worldId}','${lid||""}')">💾 Guardar</button>
+  `, (m)=>{
+    $$(".choice", m).forEach(c=>c.onclick=()=>{
+      const grp = c.parentElement;
+      $$(".choice", grp).forEach(x=>x.classList.remove("selected"));
+      c.classList.add("selected");
+    });
+    $$(".item", m).forEach(d=>d.onclick=()=>{
+      $$(".item", $("#l-icons", m)).forEach(x=>x.classList.remove("selected"));
+      d.classList.add("selected"); _levelEdit.icon = d.dataset.icon;
+    });
+  });
+}
+function saveLevel(goalId, worldId, lid){
+  const name = $("#l-name").value.trim();
+  if(!name){ toast("Ponle un nombre al nivel","error"); return; }
+  _levelEdit.name = name;
+  _levelEdit.target = Math.max(1, parseInt($("#l-target").value)||1);
+  _levelEdit.unit = $("#l-unit").value.trim();
+  _levelEdit.xpReward = Math.max(0, parseInt($("#l-xp").value)||0);
+  _levelEdit.coinReward = Math.max(0, parseInt($("#l-coin").value)||0);
+  _levelEdit.category = $("#l-cat").value;
+  _levelEdit.notes = $("#l-notes").value.trim();
+  _levelEdit.difficulty = $(".selected", $("#l-diff")).dataset.v;
+  _levelEdit.effort = $(".selected", $("#l-eff")).dataset.v;
+  _levelEdit.repeatable = $(".selected", $("#l-rep")).dataset.v === "true";
+
+  const w = findWorld(goalId, worldId);
+  if(lid){
+    const l = findLevel(goalId, worldId, lid);
+    Object.assign(l, _levelEdit);
+    logHistory("edit","Editó el nivel: "+l.name, {}, {type:"level",id:lid});
+  } else {
+    _levelEdit.id = uid();
+    w.levels.push(_levelEdit);
+    logHistory("create","Creó el nivel: "+_levelEdit.name, {}, {type:"level",id:_levelEdit.id});
+  }
+  save(); closeModal(); toast("✅ Nivel guardado","success"); render();
+}
+
+function openLevelMenu(goalId, worldId, lid){
+  const l = findLevel(goalId, worldId, lid);
+  openModal(`
+    <div class="modal-head"><h3>Opciones de nivel</h3><button class="x" onclick="closeModal()">✕</button></div>
+    <button class="btn btn-ghost btn-block mb-s" onclick="closeModal();openLevelEditor('${goalId}','${worldId}','${lid}')">✏️ Editar</button>
+    <button class="btn btn-ghost btn-block mb-s" onclick="closeModal();duplicateLevel('${goalId}','${worldId}','${lid}')">📋 Duplicar</button>
+    ${l.status==='canceled'?`<button class="btn btn-success btn-block mb-s" onclick="closeModal();setLevelStatus('${goalId}','${worldId}','${lid}','pending')">↩️ Reactivar</button>`:`<button class="btn btn-ghost btn-block mb-s" onclick="closeModal();setLevelStatus('${goalId}','${worldId}','${lid}','canceled')">🚫 Cancelar nivel</button>`}
+    <button class="btn btn-danger btn-block" onclick="closeModal();confirmDeleteLevel('${goalId}','${worldId}','${lid}')">🗑️ Borrar</button>
+  `);
+}
+function duplicateLevel(goalId, worldId, lid){
+  const w = findWorld(goalId, worldId); const l = findLevel(goalId, worldId, lid);
+  if(!l) return;
+  const copy = JSON.parse(JSON.stringify(l));
+  copy.id = uid(); copy.name = l.name + " (copia)";
+  copy.completions = []; copy.status = "pending";
+  w.levels.push(copy); save();
+  logHistory("duplicate","Duplicó el nivel: "+l.name, {}, {type:"level",id});
+  toast("📋 Nivel duplicado","success"); render();
+}
+function setLevelStatus(goalId, worldId, lid, status){
+  const l = findLevel(goalId, worldId, lid);
+  l.status = status; save(); render(); toast("Estado actualizado","success");
+}
+function confirmDeleteLevel(goalId, worldId, lid){
+  const l = findLevel(goalId, worldId, lid);
+  openModal(`
+    <div class="modal-head"><h3>¿Borrar nivel?</h3><button class="x" onclick="closeModal()">✕</button></div>
+    <p class="muted mb-m">Se borrará "<strong>${escapeHTML(l.name)}</strong>" y su historial. Esta acción no se puede deshacer.</p>
+    <div class="row" style="gap:10px">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-danger" style="flex:1" onclick="deleteLevel('${goalId}','${worldId}','${lid}')">Borrar</button>
+    </div>
+  `);
+}
+function deleteLevel(goalId, worldId, lid){
+  const w = findWorld(goalId, worldId);
+  const idx = w.levels.findIndex(l=>l.id===lid);
+  if(idx<0) return;
+  const l = w.levels[idx];
+  w.levels.splice(idx,1); save();
+  logHistory("delete","Borró el nivel: "+l.name, {}, {type:"level",id});
+  closeModal(); navigate("world",{goalId,worldId}); toast("🗑️ Nivel borrado","success");
+}
+
+/* ============================================================
+   VISTA: NIVEL (detalle + completar)
+   ============================================================ */
+function renderLevel(goalId, worldId, levelId){
+  const g = findGoal(goalId); const w = findWorld(goalId, worldId); const l = findLevel(goalId, worldId, levelId);
+  if(!l){ navigate("world",{goalId,worldId}); return; }
+  const lp = levelProgress(l);
+  setTopbar(l.icon+" "+l.name, true, `
+    <button class="icon-btn" onclick="openLevelEditor('${goalId}','${worldId}','${levelId}')">✏️</button>
+    <button class="icon-btn" onclick="openLevelMenu('${goalId}','${worldId}','${levelId}')">⋯</button>
+  `);
+
+  const lastComp = l.completions && l.completions[l.completions.length-1];
+
+  let html = `<div class="view">
+    <div class="card" style="text-align:center;background:linear-gradient(135deg,${g.color||'var(--primary)'}22,transparent)">
+      <div style="font-size:3rem">${l.icon||'⭐'}</div>
+      <h2 style="font-size:1.3rem;margin-top:6px">${escapeHTML(l.name)}</h2>
+      ${l.notes?`<p class="muted mt-s" style="font-size:.88rem">${escapeHTML(l.notes)}</p>`:""}
+      <div class="row" style="justify-content:center;gap:6px;margin-top:10px;flex-wrap:wrap">
+        <span class="pill ${l.status}">${statusLabel(l.status)}</span>
+        <span class="pill pending">${l.category||'General'}</span>
+        <span class="pill pending">${l.difficulty||'Medio'}</span>
+        <span class="pill pending">${l.repeatable?'🔁 Repetible':'1️⃣ Una vez'}</span>
+      </div>
+    </div>
+
+    <div class="card mt-m">
+      <div class="row between mb-s">
+        <span class="muted">Progreso del nivel</span>
+        <strong>${lp.done}/${lp.target} ${l.unit||''}</strong>
+      </div>
+      <div class="pbar"><div style="width:${lp.pct}%"></div></div>
+      <div class="row" style="justify-content:space-around;margin-top:12px">
+        <div class="center"><div style="font-size:1.4rem">⚡</div><div class="tiny">${l.xpReward} XP base</div></div>
+        <div class="center"><div style="font-size:1.4rem">🪙</div><div class="tiny">${l.coinReward} coins base</div></div>
+        <div class="center"><div style="font-size:1.4rem">🎯</div><div class="tiny">${l.target} ${l.unit||''}</div></div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary btn-block btn-lg mt-m" onclick="openCompleteModal('${goalId}','${worldId}','${levelId}')">
+      ${l.status==='completed'?'✅ Completado (registrar otra vez)':'✓ Registrar progreso'}
+    </button>
+
+    ${l.completions && l.completions.length ? `
+      <div class="section-title"><div class="left"><h2>📜 Registros</h2></div></div>
+      ${l.completions.slice().reverse().map((c,i)=>{
+        const idx = l.completions.length-1-i;
+        return `<div class="list-item">
+          <div class="ico">${c.difficulty==='Fácil'?'😊':c.difficulty==='Difícil'?'😰':c.difficulty==='Experto'?'🔥':'😐'}</div>
+          <div class="body">
+            <div class="ttl">${c.amount} ${l.unit||''} · ${c.difficulty}</div>
+            <div class="sub">${fmtDateTime(c.date)} · ${c.effort} · ${c.notes?escapeHTML(c.notes):'sin notas'}</div>
+          </div>
+          <div class="right">
+            <div class="xp">+${c.xpEarned} XP</div>
+            <div class="coin">+${c.coinsEarned} 🪙</div>
+            <button class="btn btn-ghost btn-sm mt-s" onclick="unmarkCompletion('${goalId}','${worldId}','${levelId}',${idx})">↩️ Desmarcar</button>
+          </div>
+        </div>`;
+      }).join("")}
+    ` : ""}
+
+    ${lastComp ? "" : ""}
+  </div>`;
+  $("#main").innerHTML = html;
+}
+
+/* ============================================================
+   COMPLETAR NIVEL
+   ============================================================ */
+let _completeForm = null;
+function openCompleteModal(goalId, worldId, levelId){
+  const l = findLevel(goalId, worldId, levelId);
+  _completeForm = {
+    amount: l.target || 1,
+    type: l.category || CATEGORIES[0],
+    effort: l.effort || "Medio",
+    difficulty: l.difficulty || "Medio",
+    notes: ""
+  };
+  openModal(`
+    <div class="modal-head"><h3>✓ Registrar progreso</h3><button class="x" onclick="closeModal()">✕</button></div>
+    <p class="muted mb-m">${escapeHTML(l.name)} — Haz lo que puedas, sin presión.</p>
+    <div class="field">
+      <label>¿Cuánto hiciste? (objetivo: ${l.target} ${l.unit||''})</label>
+      <input type="number" id="c-amount" min="0" step="any" value="${_completeForm.amount}">
+      <div class="tiny mt-s" id="c-hint"></div>
+    </div>
+    <div class="field">
+      <label>Tipo de tarea</label>
+      <select id="c-type">${CATEGORIES.map(c=>`<option ${c===_completeForm.type?'selected':''}>${c}</option>`).join("")}</select>
+    </div>
+    <div class="field">
+      <label>¿Cuánto te costó? (esfuerzo real)</label>
+      <div class="choice-group" id="c-eff">
+        ${EFFORTS.map(d=>`<button class="choice ${d===_completeForm.effort?'selected':''}" data-v="${d}">${d}</button>`).join("")}
+      </div>
+    </div>
+    <div class="field">
+      <label>¿Cómo te resultó?</label>
+      <div class="choice-group" id="c-diff">
+        ${DIFFICULTIES.map(d=>`<button class="choice ${d===_completeForm.difficulty?'selected':''}" data-v="${d}">${d}</button>`).join("")}
+      </div>
+    </div>
+    <div class="field">
+      <label>Notas (opcional)</label>
+      <textarea id="c-notes" placeholder="¿Cómo te sentiste? ¿Qué aprendiste?"></textarea>
+    </div>
+    <div class="card" id="c-reward" style="background:var(--surface-2);text-align:center">
+      <div class="tiny">Recompensa estimada</div>
+      <div style="font-size:1.4rem;font-weight:900;margin-top:4px"><span style="color:var(--xp)" id="c-xp">0</span> XP · <span style="color:var(--coin)" id="c-coin">0</span> 🪙</div>
+    </div>
+    <div class="row mt-m" style="gap:10px">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-success" style="flex:1" onclick="completeLevel('${goalId}','${worldId}','${levelId}')">✓ Completar</button>
+    </div>
+  `, (m)=>{
+    $$(".choice", m).forEach(c=>c.onclick=()=>{
+      const grp = c.parentElement;
+      $$(".choice", grp).forEach(x=>x.classList.remove("selected"));
+      c.classList.add("selected");
+      updateRewardPreview(goalId, worldId, levelId);
+    });
+    $("#c-amount", m).oninput = ()=>updateRewardPreview(goalId, worldId, levelId);
+    updateRewardPreview(goalId, worldId, levelId);
+  });
+}
+function updateRewardPreview(goalId, worldId, levelId){
+  const l = findLevel(goalId, worldId, levelId);
+  const amount = Math.max(0, parseFloat($("#c-amount").value)||0);
+  const effort = $(".selected", $("#c-eff")).dataset.v;
+  const difficulty = $(".selected", $("#c-diff")).dataset.v;
+  const r = computeReward(l, amount, difficulty, effort);
+  const el1 = $("#c-xp"); if(el1) el1.textContent = r.xp;
+  const el2 = $("#c-coin"); if(el2) el2.textContent = r.coin;
+  const hint = $("#c-hint");
+  if(hint){
+    const ratio = amount/(l.target||1);
+    if(ratio>=1) hint.textContent = "✅ Suficiente para completar";
+    else if(ratio>0) hint.textContent = `📊 ${Math.round(ratio*100)}% del objetivo. Igual ganas recompensa.`;
+    else hint.textContent = "Registra cuánto avanzaste";
+  }
+}
+function completeLevel(goalId, worldId, levelId){
+  const g=findGoal(goalId), w=findWorld(goalId,worldId), l=findLevel(goalId,worldId,levelId);
+  if(!l) return;
+  const amount = Math.max(0, parseFloat($("#c-amount").value)||0);
+  const type = $("#c-type").value;
+  const effort = $(".selected", $("#c-eff")).dataset.v;
+  const difficulty = $(".selected", $("#c-diff")).dataset.v;
+  const notes = $("#c-notes").value.trim();
+  if(amount<=0){ toast("Indica cuánto hiciste","error"); return; }
+
+  const r = computeReward(l, amount, difficulty, effort);
+  const completion = {
+    id:uid(), date:new Date().toISOString(), amount, type, effort, difficulty, notes,
+    xpEarned:r.xp, coinsEarned:r.coin
+  };
+  l.completions = l.completions || [];
+  l.completions.push(completion);
+
+  const wasCompleted = l.status === "completed";
+  if(amount >= (l.target||1)) l.status = "completed";
+  else if(l.status === "pending") l.status = "in-progress";
+
+  // Aplicar recompensas
+  state.user.totalXP += r.xp;
+  state.user.totalCoins += r.coin;
+  const newLevel = levelFromXP(state.user.totalXP);
+  const leveledUp = newLevel > state.user.level;
+  state.user.level = newLevel;
+
+  save();
+  logHistory("complete", `Completó "${l.name}": ${amount} ${l.unit||''}`, {xp:r.xp, coin:r.coin}, {type:"level",id:levelId});
+  closeModal();
+  beep("win");
+  if(state.user.settings.anim) confetti();
+  toast(`✓ +${r.xp} XP · +${r.coin} 🪙`, "success");
+  if(leveledUp){
+    setTimeout(()=>toast(`🎉 ¡Nivel ${newLevel} alcanzado!`, "success"), 800);
+  }
+  render();
+}
+function unmarkCompletion(goalId, worldId, levelId, idx){
+  const l = findLevel(goalId, worldId, levelId);
+  if(!l || !l.completions || !l.completions[idx]) return;
+  const c = l.completions[idx];
+  // Quitar recompensas
+  state.user.totalXP = Math.max(0, state.user.totalXP - (c.xpEarned||0));
+  state.user.totalCoins = Math.max(0, state.user.totalCoins - (c.coinsEarned||0));
+  state.user.level = levelFromXP(state.user.totalXP);
+  l.completions.splice(idx,1);
+  // Recalcular estado
+  if(!l.completions.length){
+    l.status = "pending";
+  } else {
+    const totalDone = l.completions.reduce((s,x)=>s+(x.amount||0),0);
+    l.status = totalDone >= (l.target||1) ? "completed" : "in-progress";
+  }
+  save();
+  logHistory("uncomplete", `Desmarcó un registro de "${l.name}"`, {xp:-(c.xpEarned||0), coin:-(c.coinsEarned||0)}, {type:"level",id:levelId});
+  toast("↩️ Registro desmarcado. Recompensas quitadas.","info");
+  render();
+}
+
+/* ============================================================
+   VISTA: ESTADÍSTICAS
+   ============================================================ */
+function renderStats(){
+  setTopbar("📊 Estadísticas", false);
+  let html = `<div class="view">
+    <div class="tabs">
+      <button class="tab active" onclick="setStatsRange(event,'day')">Día</button>
+      <button class="tab" onclick="setStatsRange(event,'week')">Semana</button>
+      <button class="tab" onclick="setStatsRange(event,'month')">Mes</button>
+      <button class="tab" onclick="setStatsRange(event,'all')">Total</button>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card"><div class="ico">⚡</div><div class="num">${state.user.totalXP}</div><div class="lbl">XP total</div></div>
+      <div class="stat-card"><div class="ico">🪙</div><div class="num">${state.user.totalCoins}</div><div class="lbl">Coins total</div></div>
+      <div class="stat-card"><div class="ico">🏆</div><div class="num">${state.user.level}</div><div class="lbl">Nivel actual</div></div>
+      <div class="stat-card"><div class="ico">🔥</div><div class="num">${currentStreak()}</div><div class="lbl">Racha (días)</div></div>
+    </div>
+
+    <div class="chart-wrap">
+      <h4>📈 Actividad (últimos 7 días)</h4>
+      <div class="sub">Niveles completados por día</div>
+      <canvas class="chart" id="chart-activity"></canvas>
+    </div>
+
+    <div class="chart-wrap">
+      <h4>⚡ XP ganada (últimos 7 días)</h4>
+      <div class="sub">XP por día</div>
+      <canvas class="chart" id="chart-xp"></canvas>
+    </div>
+
+    <div class="chart-wrap">
+      <h4>🥧 Distribución por meta</h4>
+      <div class="sub">Niveles completados por meta</div>
+      <canvas class="chart" id="chart-goals" style="height:220px"></canvas>
+    </div>
+
+    <div class="section-title"><div class="left"><h2>📋 Por meta</h2></div></div>
+    ${state.goals.length ? state.goals.map(g=>{
+      const p = goalProgress(g);
+      return `<div class="card mb-s">
+        <div class="row between">
+          <strong>${g.icon||'🎯'} ${escapeHTML(g.name)}</strong>
+          <span class="tiny">${Math.round(p.pct)}%</span>
+        </div>
+        <div class="pbar sm mt-s"><div style="width:${p.pct}%"></div></div>
+        <div class="row between mt-s">
+          <span class="tiny">${p.done}/${p.total} niveles · ${g.worlds.length} mundos</span>
+          <span class="pill ${p.status}">${statusLabel(p.status)}</span>
+        </div>
+      </div>`;
+    }).join("") : `<div class="empty"><div class="emoji">📊</div><p>Crea metas para ver estadísticas.</p></div>`}
+  </div>`;
+  $("#main").innerHTML = html;
+  drawActivityChart();
+  drawXPChart();
+  drawGoalsChart();
+}
+function setStatsRange(e, r){
+  $$(".tab", e.target.parentElement).forEach(t=>t.classList.remove("active"));
+  e.target.classList.add("active");
+  // Para simplicidad solo mostramos 7 días, el botón cambia ligeramente el rango
+  drawActivityChart(r);
+  drawXPChart(r);
+}
+
+function drawActivityChart(range="week"){
+  const cv = $("#chart-activity"); if(!cv) return;
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = cv.offsetWidth * dpr; cv.height = 180 * dpr;
+  const ctx = cv.getContext("2d"); ctx.scale(dpr,dpr);
+  const w = cv.offsetWidth, h = 180;
+  let data=[], labels=null;
+  if(range==="day"){
+    // Hoy por hora (cada 2 horas)
+    const todayStr = todayKey();
+    labels = [];
+    for(let h=0;h<24;h+=2){
+      const count = state.history.filter(h2=>{
+        if(h2.type!=="complete") return false;
+        const d = new Date(h2.date);
+        return d.toISOString().slice(0,10)===todayStr && d.getHours()>=h && d.getHours()<h+2;
+      }).length;
+      data.push(count);
+      labels.push(h<10?"0"+h+":00":h+":00");
+    }
+  } else if(range==="month"){
+    for(let i=29;i>=0;i--){
+      const key = daysAgoKey(i);
+      const count = state.history.filter(h2=>h2.type==="complete" && h2.date.slice(0,10)===key).length;
+      data.push(count);
+    }
+  } else if(range==="all"){
+    for(let w2=11;w2>=0;w2--){
+      const start = w2*7, end = (w2+1)*7;
+      let count=0;
+      for(let i=start;i<end;i++){
+        const key = daysAgoKey(i);
+        count += state.history.filter(h2=>h2.type==="complete" && h2.date.slice(0,10)===key).length;
+      }
+      data.push(count);
+    }
+    labels = data.map((_,i)=>"S"+(12-i));
+  } else {
+    const dayLabels = ["D","L","M","X","J","V","S"];
+    for(let i=6;i>=0;i--){
+      const d = new Date(); d.setDate(d.getDate()-i);
+      const key = d.toISOString().slice(0,10);
+      const count = state.history.filter(h2=>h2.type==="complete" && h2.date.slice(0,10)===key).length;
+      data.push(count);
+    }
+    labels = data.map((_,i)=>{ const d=new Date(); d.setDate(d.getDate()-(6-i)); return dayLabels[d.getDay()]; });
+  }
+  drawBars(ctx, w, h, data, labels, "#7C3AED");
+}
+function drawXPChart(range="week"){
+  const cv = $("#chart-xp"); if(!cv) return;
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = cv.offsetWidth * dpr; cv.height = 180 * dpr;
+  const ctx = cv.getContext("2d"); ctx.scale(dpr,dpr);
+  const w = cv.offsetWidth, h = 180;
+  let data=[], labels=null;
+  if(range==="day"){
+    const todayStr = todayKey();
+    labels = [];
+    for(let h=0;h<24;h+=2){
+      const xp = state.history.filter(h2=>{
+        if(h2.type!=="complete") return false;
+        const d = new Date(h2.date);
+        return d.toISOString().slice(0,10)===todayStr && d.getHours()>=h && d.getHours()<h+2;
+      }).reduce((s,h2)=>s+(h2.xp||0),0);
+      data.push(xp);
+      labels.push(h<10?"0"+h+":00":h+":00");
+    }
+  } else if(range==="month"){
+    for(let i=29;i>=0;i--){
+      const key = daysAgoKey(i);
+      const xp = state.history.filter(h2=>h2.type==="complete" && h2.date.slice(0,10)===key).reduce((s,h2)=>s+(h2.xp||0),0);
+      data.push(xp);
+    }
+  } else if(range==="all"){
+    for(let w2=11;w2>=0;w2--){
+      const start = w2*7, end = (w2+1)*7;
+      let xp=0;
+      for(let i=start;i<end;i++){
+        const key = daysAgoKey(i);
+        xp += state.history.filter(h2=>h2.type==="complete" && h2.date.slice(0,10)===key).reduce((s,h2)=>s+(h2.xp||0),0);
+      }
+      data.push(xp);
+    }
+    labels = data.map((_,i)=>"S"+(12-i));
+  } else {
+    for(let i=6;i>=0;i--){
+      const key = daysAgoKey(i);
+      const xp = state.history.filter(h2=>h2.type==="complete" && h2.date.slice(0,10)===key).reduce((s,h2)=>s+(h2.xp||0),0);
+      data.push(xp);
+    }
+  }
+  drawBars(ctx, w, h, data, labels, "#3B82F6");
+}
+function drawGoalsChart(){
+  const cv = $("#chart-goals"); if(!cv) return;
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = cv.offsetWidth * dpr; cv.height = 220 * dpr;
+  const ctx = cv.getContext("2d"); ctx.scale(dpr,dpr);
+  const w = cv.offsetWidth, h = 220;
+  const data = state.goals.map(g=>({label:g.name, value:goalProgress(g).done, color:g.color||"#7C3AED"}));
+  if(!data.length || data.every(d=>d.value===0)){
+    ctx.fillStyle = cssVar("--text-mute"); ctx.font="13px sans-serif"; ctx.textAlign="center";
+    ctx.fillText("Sin datos aún", w/2, h/2); return;
+  }
+  drawPie(ctx, w, h, data);
+}
+function cssVar(name){
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#333";
+}
+function drawBars(ctx, w, h, data, labels, color){
+  ctx.clearRect(0,0,w,h);
+  const pad = 24;
+  const max = Math.max(1, ...data);
+  const bw = (w - pad*2) / data.length;
+  const chartH = h - 40;
+  const txtCol = cssVar("--text");
+  const muteCol = cssVar("--text-mute");
+  data.forEach((v,i)=>{
+    const bh = (v/max) * chartH;
+    const x = pad + i*bw + bw*0.15;
+    const y = h - 28 - bh;
+    const width = bw*0.7;
+    // Bar
+    ctx.fillStyle = color;
+    roundRect(ctx, x, y, width, Math.max(2,bh), 6);
+    ctx.fill();
+    // Value
+    if(v>0){
+      ctx.fillStyle = txtCol; ctx.font="bold 11px sans-serif"; ctx.textAlign="center";
+      ctx.fillText(v, x+width/2, y-4);
+    }
+    // Label
+    if(labels){
+      ctx.fillStyle = muteCol; ctx.font="10px sans-serif"; ctx.textAlign="center";
+      ctx.fillText(labels[i], x+width/2, h-12);
+    } else if(data.length<=30){
+      ctx.fillStyle = muteCol; ctx.font="9px sans-serif"; ctx.textAlign="center";
+      if(i%5===0 || i===data.length-1) ctx.fillText("-"+(data.length-1-i), x+width/2, h-12);
+    }
+  });
+}
+function roundRect(ctx,x,y,w,h,r){
+  r = Math.min(r, w/2, h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+function drawPie(ctx, w, h, data){
+  const total = data.reduce((s,d)=>s+d.value,0);
+  const cx = w/2, cy = h/2;
+  const r = Math.min(w,h)/2 - 30;
+  let start = -Math.PI/2;
+  data.forEach(d=>{
+    const angle = (d.value/total) * Math.PI*2;
+    ctx.beginPath();
+    ctx.moveTo(cx,cy);
+    ctx.arc(cx,cy,r,start,start+angle);
+    ctx.closePath();
+    ctx.fillStyle = d.color;
+    ctx.fill();
+    start += angle;
+  });
+  // Donut hole
+  ctx.beginPath();
+  ctx.arc(cx,cy,r*0.55,0,Math.PI*2);
+  ctx.fillStyle = cssVar("--surface");
+  ctx.fill();
+  // Center text
+  ctx.fillStyle = cssVar("--text");
+  ctx.font="bold 18px sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.fillText(total, cx, cy-6);
+  ctx.font="11px sans-serif";
+  ctx.fillStyle = cssVar("--text-soft");
+  ctx.fillText("niveles", cx, cy+10);
+  // Legend
+  ctx.textAlign="left"; ctx.textBaseline="middle";
+  ctx.font="11px sans-serif";
+  data.slice(0,4).forEach((d,i)=>{
+    const y = 12 + i*16;
+    ctx.fillStyle = d.color;
+    ctx.fillRect(8, y-5, 10, 10);
+    ctx.fillStyle = cssVar("--text");
+    const lbl = d.label.length>16 ? d.label.slice(0,15)+"…" : d.label;
+    ctx.fillText(lbl + " (" + d.value + ")", 24, y);
+  });
+}
+
+/* ============================================================
+   VISTA: HISTORIAL
+   ============================================================ */
+function renderHistory(){
+  setTopbar("📜 Historial", true, `<button class="icon-btn" onclick="confirmClearHistory()">🗑️</button>`);
+  let search = (currentView.params.search||"").toLowerCase();
+  let filter = currentView.params.hfilter || "all";
+  let entries = [...state.history];
+  if(filter!=="all") entries = entries.filter(e=>e.type===filter);
+  if(search) entries = entries.filter(e=>e.description.toLowerCase().includes(search));
+
+  let html = `<div class="view">
+    <div class="search-bar">
+      <span class="ico">🔍</span>
+      <input type="search" placeholder="Buscar en historial..." value="${escapeHTML(currentView.params.search||"")}" oninput="updateHistorySearch(this.value)">
+    </div>
+    <div class="tabs">
+      <button class="tab ${filter==='all'?'active':''}" onclick="setHistoryFilter('all')">Todo</button>
+      <button class="tab ${filter==='complete'?'active':''}" onclick="setHistoryFilter('complete')">✓ Completos</button>
+      <button class="tab ${filter==='uncomplete'?'active':''}" onclick="setHistoryFilter('uncomplete')">↩️ Desmarcas</button>
+      <button class="tab ${filter==='edit'?'active':''}" onclick="setHistoryFilter('edit')">✏️ Edits</button>
+      <button class="tab ${filter==='delete'?'active':''}" onclick="setHistoryFilter('delete')">🗑️ Borras</button>
+    </div>`;
+
+  if(!entries.length){
+    html += `<div class="empty"><div class="emoji">📜</div><h3>Sin registros</h3><p>Tu historial aparecerá aquí.</p></div>`;
+  } else {
+    html += `<div class="timeline">`;
+    entries.slice(0,200).forEach(e=>{
+      const icon = {complete:"✓",uncomplete:"↩️",create:"✨",edit:"✏️",delete:"🗑️",duplicate:"📋",purchase:"🛒",redeem:"🎁"}[e.type]||"•";
+      html += `<div class="tl-item">
+        <div class="when">${fmtDateTime(e.date)}</div>
+        <div class="what">${icon} ${escapeHTML(e.description)}</div>
+        ${e.xp||e.coin ? `<div class="meta">${e.xp?`<span class="xp">${e.xp>0?'+':''}${e.xp} XP</span>`:""} ${e.coin?`<span class="coin">${e.coin>0?'+':''}${e.coin} 🪙</span>`:""}</div>`:""}
+      </div>`;
+    });
+    html += `</div>`;
+  }
+  html += `</div>`;
+  $("#main").innerHTML = html;
+}
+function updateHistorySearch(v){ currentView.params.search=v; renderHistory(); }
+function setHistoryFilter(f){ currentView.params.hfilter=f; renderHistory(); }
+function confirmClearHistory(){
+  openModal(`
+    <div class="modal-head"><h3>¿Borrar historial?</h3><button class="x" onclick="closeModal()">✕</button></div>
+    <p class="muted mb-m">Se borrará todo el historial. Tu progreso, XP y coins NO se verán afectados.</p>
+    <div class="row" style="gap:10px">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-danger" style="flex:1" onclick="clearHistory()">Borrar</button>
+    </div>
+  `);
+}
+function clearHistory(){
+  state.history = []; save(); closeModal(); render(); toast("Historial borrado","success");
+}
+
+/* ============================================================
+   VISTA: TIENDA
+   ============================================================ */
+function renderShop(){
+  setTopbar("🛒 Tienda", false);
+  let html = `<div class="view">
+    <div class="card" style="background:linear-gradient(135deg,var(--warning-soft),var(--accent-soft));border:none">
+      <div class="row between">
+        <div>
+          <div class="tiny">Tus coins</div>
+          <div style="font-size:2rem;font-weight:900;color:var(--coin)">🪙 ${state.user.totalCoins}</div>
+        </div>
+        <div style="font-size:2.5rem">💰</div>
+      </div>
+    </div>
+
+    <div class="section-title"><div class="left"><h2>🎨 Temas</h2></div></div>
+    <div class="shop-grid">
+      ${SHOP_ITEMS.filter(i=>i.type==="theme").map(item=>{
+        const owned = state.shop.owned.includes(item.id);
+        const active = state.shop.activeTheme===item.id;
+        return `<div class="shop-card ${owned?'owned':''}">
+          ${active?`<div class="owned-tag">ACTIVO</div>`:""}
+          <div class="preview">${item.icon}</div>
+          <div class="nm">${item.name}</div>
+          <div class="ds">${item.desc}</div>
+          ${owned ? (active?`<button class="btn btn-ghost btn-sm btn-block">✓ En uso</button>`:`<button class="btn btn-primary btn-sm btn-block" onclick="activateTheme('${item.id}')">Usar</button>`)
+                  : `<button class="btn btn-primary btn-sm btn-block" onclick="buyItem('${item.id}')">🪙 ${item.cost}</button>`}
+        </div>`;
+      }).join("")}
+    </div>
+
+    <div class="section-title"><div class="left"><h2>🦊 Avatares</h2></div></div>
+    <div class="shop-grid">
+      ${SHOP_ITEMS.filter(i=>i.type==="avatar").map(item=>{
+        const owned = state.shop.owned.includes(item.id);
+        return `<div class="shop-card ${owned?'owned':''}">
+          ${owned?`<div class="owned-tag">✓</div>`:""}
+          <div class="preview">${item.icon}</div>
+          <div class="nm">${item.name}</div>
+          <div class="ds">${item.desc}</div>
+          ${owned ? `<button class="btn btn-primary btn-sm btn-block" onclick="setAvatar('${item.icon}')">Usar</button>`
+                  : `<button class="btn btn-primary btn-sm btn-block" onclick="buyItem('${item.id}')">🪙 ${item.cost}</button>`}
+        </div>`;
+      }).join("")}
+    </div>
+
+    <div class="section-title"><div class="left"><h2>✨ Efectos</h2></div></div>
+    <div class="shop-grid">
+      ${SHOP_ITEMS.filter(i=>i.type==="fx").map(item=>{
+        const owned = state.shop.owned.includes(item.id);
+        return `<div class="shop-card ${owned?'owned':''}">
+          ${owned?`<div class="owned-tag">✓</div>`:""}
+          <div class="preview">${item.icon}</div>
+          <div class="nm">${item.name}</div>
+          <div class="ds">${item.desc}</div>
+          ${owned ? `<button class="btn btn-ghost btn-sm btn-block">Desbloqueado</button>`
+                  : `<button class="btn btn-primary btn-sm btn-block" onclick="buyItem('${item.id}')">🪙 ${item.cost}</button>`}
+        </div>`;
+      }).join("")}
+    </div>
+
+    <div class="section-title">
+      <div class="left"><h2>🎁 Recompensas personalizadas</h2></div>
+      <button class="more" onclick="openCustomRewardEditor()">＋ Crear</button>
+    </div>
+    <div class="shop-grid">
+      ${state.shop.customRewards.map(r=>`
+        <div class="shop-card">
+          <div class="preview">${r.icon||"🎁"}</div>
+          <div class="nm">${escapeHTML(r.name)}</div>
+          <div class="ds">Canjéalo cuando quieras</div>
+          <button class="btn btn-accent btn-sm btn-block" onclick="redeemReward('${r.id}')">Canjear 🪙 ${r.cost}</button>
+          <button class="btn btn-ghost btn-sm btn-block mt-s" onclick="editCustomReward('${r.id}')">✏️</button>
+        </div>
+      `).join("")}
+    </div>
+
+    ${state.shop.redeemed.length ? `
+      <div class="section-title"><div class="left"><h2>✅ Canjeados</h2></div></div>
+      ${state.shop.redeemed.slice().reverse().slice(0,10).map(r=>`
+        <div class="list-item">
+          <div class="ico">${r.icon||"🎁"}</div>
+          <div class="body"><div class="ttl">${escapeHTML(r.name)}</div><div class="sub">${fmtDateTime(r.date)}</div></div>
+          <div class="right">-🪙 ${r.cost}</div>
+        </div>
+      `).join("")}
+    `:""}
+  </div>`;
+  $("#main").innerHTML = html;
+}
+function buyItem(id){
+  const item = SHOP_ITEMS.find(i=>i.id===id);
+  if(!item) return;
+  if(state.shop.owned.includes(id)){ toast("Ya lo tienes","info"); return; }
+  if(state.user.totalCoins < item.cost){ toast("No tienes coins suficientes","error"); return; }
+  state.user.totalCoins -= item.cost;
+  state.shop.owned.push(id);
+  save();
+  logHistory("purchase","Compró: "+item.name, {coin:-item.cost}, {type:"shop",id});
+  toast("🛒 ¡Comprado!","success"); beep("win"); confetti();
+  render();
+}
+function activateTheme(id){
+  // Solo temas simples: cambian paleta primaria
+  state.shop.activeTheme = id;
+  applyTheme(id);
+  save(); render(); toast("🎨 Tema activado","success");
+}
+function applyTheme(id){
+  const themes = {
+    theme_default:{"--primary":"#7C3AED","--primary-dark":"#6428D6","--accent":"#FF7AAA"},
+    theme_ocean:{"--primary":"#0EA5E9","--primary-dark":"#0284C7","--accent":"#06B6D4"},
+    theme_sunset:{"--primary":"#F97316","--primary-dark":"#EA580C","--accent":"#EC4899"},
+    theme_forest:{"--primary":"#16A34A","--primary-dark":"#15803D","--accent":"#84CC16"},
+    theme_dark:{"--primary":"#A78BFA","--primary-dark":"#8B5CF6","--accent":"#F0ABFC"}
+  };
+  const t = themes[id] || themes.theme_default;
+  Object.entries(t).forEach(([k,v])=>document.documentElement.style.setProperty(k,v));
+}
+function setAvatar(emoji){
+  state.user.avatar = emoji; save(); render(); toast("🦊 Avatar actualizado","success");
+}
+let _rewardEdit = null;
+function openCustomRewardEditor(id){
+  const r = id ? state.shop.customRewards.find(x=>x.id===id) : null;
+  _rewardEdit = r ? {...r} : {name:"", cost:50, icon:"🎁"};
+  openModal(`
+    <div class="modal-head"><h3>${r?'Editar recompensa':'Nueva recompensa'}</h3><button class="x" onclick="closeModal()">✕</button></div>
+    <div class="field">
+      <label>Nombre *</label>
+      <input id="r-name" value="${escapeHTML(_rewardEdit.name)}" placeholder="Ej: 30 min de descanso">
+    </div>
+    <div class="field">
+      <label>Costo (coins)</label>
+      <input type="number" id="r-cost" min="1" value="${_rewardEdit.cost}">
+    </div>
+    <div class="field">
+      <label>Icono</label>
+      <div class="icon-pick" id="r-icons">
+        ${["🎁","😴","📺","🎮","🍕","☕","🛌","🎉","📱","🍫"," Spotify","🎵"].map(i=>`<div class="item ${i===_rewardEdit.icon?'selected':''}" data-icon="${i}">${i}</div>`).join("")}
+      </div>
+    </div>
+    <button class="btn btn-primary btn-block btn-lg" onclick="saveCustomReward('${id||""}')">💾 Guardar</button>
+  `, (m)=>{
+    $$(".item", m).forEach(d=>d.onclick=()=>{
+      $$(".item", m).forEach(x=>x.classList.remove("selected"));
+      d.classList.add("selected"); _rewardEdit.icon = d.dataset.icon;
+    });
+  });
+}
+function saveCustomReward(id){
+  const name = $("#r-name").value.trim();
+  if(!name){ toast("Ponle un nombre","error"); return; }
+  _rewardEdit.name = name;
+  _rewardEdit.cost = Math.max(1, parseInt($("#r-cost").value)||1);
+  if(id){
+    const i = state.shop.customRewards.findIndex(x=>x.id===id);
+    state.shop.customRewards[i] = {..._rewardEdit, id};
+  } else {
+    _rewardEdit.id = uid();
+    state.shop.customRewards.push(_rewardEdit);
+  }
+  save(); closeModal(); render(); toast("✅ Recompensa guardada","success");
+}
+function redeemReward(id){
+  const r = state.shop.customRewards.find(x=>x.id===id);
+  if(!r) return;
+  if(state.user.totalCoins < r.cost){ toast("Coins insuficientes","error"); return; }
+  state.user.totalCoins -= r.cost;
+  state.shop.redeemed.push({...r, date:new Date().toISOString()});
+  save();
+  logHistory("redeem","Canjeó: "+r.name, {coin:-r.cost}, {type:"reward",id});
+  toast("🎁 ¡Disfruta tu recompensa!","success"); confetti(); render();
+}
+
+/* ============================================================
+   VISTA: AJUSTES
+   ============================================================ */
+function renderSettings(){
+  const u = state.user;
+  setTopbar("⚙️ Ajustes", false);
+  let html = `<div class="view">
+    <div class="card">
+      <div class="row" style="gap:14px">
+        <div style="font-size:3rem">${u.avatar}</div>
+        <div class="body" style="flex:1">
+          <input id="set-name" value="${escapeHTML(u.name)}" style="font-size:1.1rem;font-weight:800;border:none;background:transparent;padding:4px 0;width:100%">
+          <div class="tiny">Nivel ${u.level} · ${u.totalXP} XP · ${u.totalCoins} 🪙</div>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-sm btn-block mt-m" onclick="saveName()">💾 Guardar nombre</button>
+    </div>
+
+    <div class="card mt-m">
+      <div class="field">
+        <label>Avatar</label>
+        <div class="icon-pick" id="avatars-grid">
+          ${AVATARS.map(a=>{
+            // Avatares básicos siempre disponibles, los especiales requieren compra
+            const alwaysFree = ["🦊","🐼","🦁","🐸","🐯","🐨","🦉","🐧"];
+            const paid = { "🐱":"avatar_cat","🐉":"avatar_dragon","🦄":"avatar_unicorn","🤖":"avatar_robot" };
+            const isPaid = paid[a] && !state.shop.owned.includes(paid[a]);
+            return `<div class="item ${a===u.avatar?'selected':''}" data-av="${a}" style="${isPaid?'opacity:.4;':''}" ${isPaid?'data-locked="1"':''}>${a}${isPaid?'🔒':''}</div>`;
+          }).join("")}
+        </div>
+        <div class="tiny mt-s">Algunos avatares se desbloquean en la tienda</div>
+      </div>
+    </div>
+
+    <div class="card mt-m">
+      <h3 style="margin-bottom:10px">🎨 Apariencia</h3>
+      <div class="row between mb-s">
+        <span>Modo oscuro</span>
+        <div class="switch ${u.theme==='dark'?'on':''}" onclick="toggleDark()"></div>
+      </div>
+      <div class="row between">
+        <span>Animaciones</span>
+        <div class="switch ${u.settings.anim?'on':''}" onclick="toggleSetting('anim')"></div>
+      </div>
+      <div class="row between mt-s">
+        <span>Sonidos</span>
+        <div class="switch ${u.settings.sound?'on':''}" onclick="toggleSetting('sound')"></div>
+      </div>
+    </div>
+
+    <div class="card mt-m">
+      <h3 style="margin-bottom:10px">📊 Datos</h3>
+      <button class="btn btn-ghost btn-block mb-s" onclick="exportAll()">⬇️ Exportar todo</button>
+      <button class="btn btn-ghost btn-block mb-s" onclick="document.getElementById('import-file').click()">⬆️ Importar datos</button>
+      <input type="file" id="import-file" accept=".json" style="display:none" onchange="importAll(event)">
+      <button class="btn btn-ghost btn-block mb-s" onclick="navigate('history')">📜 Ver historial</button>
+      <button class="btn btn-danger btn-block mt-s" onclick="confirmReset()">🗑️ Borrar todo y reiniciar</button>
+    </div>
+
+    <div class="card mt-m">
+      <h3 style="margin-bottom:10px">☁️ Cuenta y sincronización</h3>
+      ${currentUser ? `
+        <div class="row" style="gap:10px;margin-bottom:10px">
+          <div style="font-size:1.8rem">👤</div>
+          <div class="body" style="flex:1;min-width:0">
+            <div style="font-weight:800;font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHTML(currentUser.email||"")}</div>
+            <div id="sync-indicator" class="tiny mt-s">⚪ Local</div>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-block mb-s" onclick="syncNow()">🔄 Sincronizar ahora</button>
+        <button class="btn btn-danger btn-block" onclick="confirmSignOut()">🚪 Cerrar sesión</button>
+      ` : `
+        <p class="muted" style="font-size:.88rem;margin-bottom:12px">Crea una cuenta para guardar tu progreso en la nube y sincronizar entre dispositivos. Sin cuenta, los datos se guardan solo en este navegador.</p>
+        <div class="row" style="gap:10px">
+          <button class="btn btn-primary" style="flex:1" onclick="openAuthModal('login')">🔑 Entrar</button>
+          <button class="btn btn-accent" style="flex:1" onclick="openAuthModal('signup')">✨ Registrarse</button>
+        </div>
+        ${!supabase ? `<p class="tiny mt-s" style="color:var(--danger)">⚠️ No se pudo conectar con Supabase. Verifica tu conexión a internet y recarga la página.</p>` : ""}
+      `}
+    </div>
+
+    <div class="card mt-m">
+      <h3 style="margin-bottom:6px">ℹ️ Acerca de</h3>
+      <p class="muted" style="font-size:.88rem">Kaizen Quest v1.1 — Tu viaje de progreso personal. Hecho con 💜 para que avances a tu ritmo, sin presión. Sincronización con Supabase integrada.</p>
+      <button class="btn btn-ghost btn-sm btn-block mt-s" onclick="restartTutorial()">🎓 Ver tutorial</button>
+    </div>
+  </div>`;
+  $("#main").innerHTML = html;
+  // Avatar grid handler
+  const avGrid = $("#avatars-grid");
+  if(avGrid){
+    $$(".item", avGrid).forEach(el=>{
+      el.onclick = ()=>{
+        if(el.dataset.locked){ toast("Cómpralo en la tienda 🛒","info"); return; }
+        setAvatar(el.dataset.av);
+      };
+    });
+  }
+}
+function saveName(){
+  state.user.name = $("#set-name").value.trim() || "Aventurero";
+  save(); toast("Nombre guardado","success"); render();
+}
+function toggleDark(){
+  state.user.theme = state.user.theme==='dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute("data-theme", state.user.theme);
+  save(); render();
+}
+function toggleSetting(k){
+  state.user.settings[k] = !state.user.settings[k];
+  save(); render();
+}
+function exportAll(){
+  const blob = new Blob([JSON.stringify(state,null,2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `kaizen_quest_backup_${todayKey()}.json`;
+  a.click();
+  toast("⬇️ Datos exportados","success");
+}
+function importAll(e){
+  const f = e.target.files[0]; if(!f) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const data = JSON.parse(reader.result);
+      if(!data.user || !data.goals) throw new Error("Formato inválido");
+      state = data;
+      save();
+      document.documentElement.setAttribute("data-theme", state.user.theme||"light");
+      applyTheme(state.shop.activeTheme||"theme_default");
+      toast("⬆️ Datos importados","success");
+      navigate("home");
+    }catch(err){ toast("Archivo inválido","error"); }
+  };
+  reader.readAsText(f);
+}
+function confirmReset(){
+  openModal(`
+    <div class="modal-head"><h3>¿Borrar todo?</h3><button class="x" onclick="closeModal()">✕</button></div>
+    <p class="muted mb-m">Se borrarán TODAS tus metas, mundos, niveles, XP, coins e historial. Esta acción NO se puede deshacer.</p>
+    <div class="row" style="gap:10px">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-danger" style="flex:1" onclick="resetAll()">Borrar todo</button>
+    </div>
+  `);
+}
+function resetAll(){
+  state = defaultState(); save();
+  document.documentElement.setAttribute("data-theme","light");
+  applyTheme("theme_default");
+  closeModal(); navigate("home"); toast("Aplicación reiniciada","success");
+}
+
+/* ============================================================
+   TUTORIAL
+   ============================================================ */
+const TUT_STEPS = [
+  {emoji:"🌟", title:"¡Bienvenido a Kaizen Quest!", text:"Tu viaje de progreso personal. Avanza a tu ritmo, sin presión."},
+  {emoji:"🎯", title:"Crea metas", text:"Cada meta se divide en mundos, y cada mundo en niveles pequeños."},
+  {emoji:"🌍", title:"Avanza por mundos", text:"Completa los niveles de cada mundo para desbloquear el siguiente."},
+  {emoji:"⚡", title:"Gana XP y coins", text:"Cada nivel completado te da XP y coins. ¡Sube de nivel y desbloquea temas en la tienda!"},
+  {emoji:"💜", title:"Sin presión", text:"Haz poco o mucho según tu energía. Lo importante es avanzar, no llegar lejos."}
+];
+let tutStep = 0;
+function startTutorial(){
+  tutStep = 0; showTutorialStep();
+}
+function showTutorialStep(){
+  const s = TUT_STEPS[tutStep];
+  const overlay = document.createElement("div");
+  overlay.className = "tut-overlay";
+  overlay.id = "tut-overlay";
+  overlay.innerHTML = `<div class="tut-card">
+    <div class="emoji">${s.emoji}</div>
+    <h3>${s.title}</h3>
+    <p>${s.text}</p>
+    <div class="tut-dots">${TUT_STEPS.map((_,i)=>`<div class="d ${i===tutStep?'active':''}"></div>`).join("")}</div>
+    <button class="btn btn-primary btn-block" onclick="nextTutorial()">${tutStep===TUT_STEPS.length-1?'¡Empezar!':'Siguiente ›'}</button>
+    ${tutStep<TUT_STEPS.length-1?`<button class="btn btn-ghost btn-sm btn-block mt-s" onclick="skipTutorial()">Saltar</button>`:""}
+  </div>`;
+  document.body.appendChild(overlay);
+}
+function nextTutorial(){
+  const o = $("#tut-overlay"); if(o) o.remove();
+  tutStep++;
+  if(tutStep<TUT_STEPS.length) showTutorialStep();
+  else { state.user.settings.tutorialDone = true; save(); toast("¡Listo! Crea tu primera meta 🎯","success"); }
+}
+function skipTutorial(){
+  const o = $("#tut-overlay"); if(o) o.remove();
+  state.user.settings.tutorialDone = true; save();
+}
+function restartTutorial(){ startTutorial(); }
+
+/* ============================================================
+   FAB
+   ============================================================ */
+function handleFab(){
+  const v = currentView.name;
+  if(v==="home" || v==="goals") openGoalEditor();
+}
+
+/* ============================================================
+   INICIALIZACIÓN
+   ============================================================ */
+async function init(){
+  // Inicializar Supabase
+  initSupabase();
+
+  load();
+  // Aplicar tema
+  document.documentElement.setAttribute("data-theme", state.user.theme||"light");
+  applyTheme(state.shop.activeTheme||"theme_default");
+
+  // Bottom nav
+  $$(".nav-item").forEach(n=>{
+    n.onclick = ()=>navigate(n.dataset.view);
+  });
+  // Back button
+  $("#topbar-back").onclick = back;
+  // FAB
+  $("#fab").onclick = handleFab;
+
+  // Tutorial inicial
+  if(!state.user.settings.tutorialDone){
+    setTimeout(startTutorial, 400);
+  }
+
+  // Si no hay metas, sembrar con ejemplo (opcional)
+  if(state.goals.length===0 && !localStorage.getItem("kaizen_seeded")){
+    seedExample();
+    localStorage.setItem("kaizen_seeded","1");
+  }
+
+  // Restaurar sesión de Supabase si existe
+  if(supabase){
+    try{
+      const { data: { session } } = await supabase.auth.getSession();
+      if(session && session.user){
+        currentUser = session.user;
+        setSyncStatus("syncing");
+        // Traer datos del servidor y comparar
+        const remote = await syncDownload();
+        if(remote){
+          const changed = mergeServerData(remote.data, remote.serverUpdatedAt);
+          if(changed){
+            // Aplicar tema tras merge
+            document.documentElement.setAttribute("data-theme", state.user.theme||"light");
+            applyTheme(state.shop.activeTheme||"theme_default");
+          }
+        } else {
+          // Sin datos en servidor: subir los locales
+          scheduleSyncUpload();
+        }
+      } else {
+        setSyncStatus("offline");
+      }
+    }catch(e){
+      console.error("Error restaurando sesión:", e);
+      setSyncStatus("offline");
+    }
+    // Listener para cambios de sesión
+    supabase.auth.onAuthStateChange(async (event, session)=>{
+      if(event === "SIGNED_IN" && session){
+        currentUser = session.user;
+        const remote = await syncDownload();
+        if(remote){
+          const changed = mergeServerData(remote.data, remote.serverUpdatedAt);
+          if(changed){
+            document.documentElement.setAttribute("data-theme", state.user.theme||"light");
+            applyTheme(state.shop.activeTheme||"theme_default");
+            render();
+          }
+        } else {
+          scheduleSyncUpload();
+        }
+        toast(`👋 ¡Hola, ${currentUser.email}!`, "success");
+        render();
+      } else if(event === "SIGNED_OUT"){
+        currentUser = null;
+        setSyncStatus("offline");
+        toast("Sesión cerrada. Tus datos locales siguen disponibles.","info");
+        render();
+      }
+    });
+  }
+
+  render();
+  updateSyncIndicator();
+}
+
+/* ============================================================
+   SUPABASE — Auth (registro / login / logout)
+   ============================================================ */
+let _authMode = "login";
+function openAuthModal(mode="login"){
+  _authMode = mode;
+  openModal(`
+    <div class="modal-head"><h3>${mode==='login'?'Iniciar sesión':'Crear cuenta'}</h3><button class="x" onclick="closeModal()">✕</button></div>
+    <div class="tabs mb-m">
+      <button class="tab ${mode==='login'?'active':''}" onclick="switchAuth('login')">Entrar</button>
+      <button class="tab ${mode==='signup'?'active':''}" onclick="switchAuth('signup')">Registrarse</button>
+    </div>
+    <div class="field">
+      <label>Email</label>
+      <input type="email" id="auth-email" placeholder="tu@email.com" autocomplete="email">
+    </div>
+    <div class="field">
+      <label>Contraseña (mín. 6 caracteres)</label>
+      <input type="password" id="auth-pass" placeholder="•••••••" autocomplete="${mode==='login'?'current-password':'new-password'}">
+    </div>
+    ${mode==='signup' ? `
+      <div class="field">
+        <label>Confirmar contraseña</label>
+        <input type="password" id="auth-pass2" placeholder="•••••••">
+      </div>
+    ` : ""}
+    <div id="auth-error" style="display:none;color:var(--danger);font-size:.85rem;margin-bottom:10px;font-weight:700"></div>
+    <button class="btn btn-primary btn-block btn-lg" id="auth-submit" onclick="submitAuth()">
+      ${mode==='login'?'🔑 Entrar':'✨ Crear cuenta'}
+    </button>
+    <p class="tiny center mt-m">🔒 Tus datos se sincronizan en la nube. Cada usuario solo ve su propia información.</p>
+  `, (m)=>{
+    setTimeout(()=>{ const f=$("#auth-email",m); if(f) f.focus(); }, 100);
+  });
+}
+function switchAuth(mode){
+  closeModal(); openAuthModal(mode);
+}
+function showAuthError(msg){
+  const el = $("#auth-error"); if(el){ el.textContent = msg; el.style.display = "block"; }
+}
+async function submitAuth(){
+  const email = $("#auth-email").value.trim();
+  const pass = $("#auth-pass").value;
+  if(!email || !pass){ showAuthError("Completa email y contraseña."); return; }
+  if(_authMode==="signup"){
+    const pass2 = $("#auth-pass2")?.value || "";
+    if(pass.length < 6){ showAuthError("La contraseña debe tener al menos 6 caracteres."); return; }
+    if(pass !== pass2){ showAuthError("Las contraseñas no coinciden."); return; }
+  }
+  const btn = $("#auth-submit");
+  const original = btn.innerHTML;
+  btn.innerHTML = "⏳ Procesando…"; btn.disabled = true;
+  try{
+    if(_authMode==="signup"){
+      const { data, error } = await supabase.auth.signUp({ email, password: pass });
+      if(error) throw error;
+      if(data.user && !data.session){
+        // Email confirmation required
+        closeModal();
+        toast("📧 Revisa tu email para confirmar la cuenta","success");
+      } else if(data.session){
+        closeModal();
+        currentUser = data.user;
+        // Subir datos locales del usuario nuevo
+        scheduleSyncUpload();
+        toast("🎉 ¡Cuenta creada! Datos sincronizados.","success");
+        render();
+      }
+    } else {
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password: pass });
+      if(error) throw error;
+      closeModal();
+      // onAuthStateChange se encargará del resto
+      toast("👋 ¡Bienvenido de vuelta!","success");
+    }
+  }catch(e){
+    console.error("auth error:", e);
+    showAuthError(translateAuthError(e.message||""));
+    btn.innerHTML = original; btn.disabled = false;
+  }
+}
+function translateAuthError(msg){
+  const m = msg.toLowerCase();
+  if(m.includes("invalid login")) return "Email o contraseña incorrectos.";
+  if(m.includes("already registered") || m.includes("already been registered")) return "Ese email ya está registrado.";
+  if(m.includes("rate limit")) return "Demasiados intentos. Espera unos minutos.";
+  if(m.includes("email not confirmed")) return "Debes confirmar tu email antes de iniciar sesión.";
+  return msg;
+}
+async function signOut(){
+  if(!supabase) return;
+  try{
+    await supabase.auth.signOut();
+    // onAuthStateChange se encarga del UI
+  }catch(e){
+    console.error(e); toast("Error al cerrar sesión","error");
+  }
+}
+function confirmSignOut(){
+  openModal(`
+    <div class="modal-head"><h3>¿Cerrar sesión?</h3><button class="x" onclick="closeModal()">✕</button></div>
+    <p class="muted mb-m">Tus datos se quedarán guardados en este dispositivo y podrán seguir usándose sin conexión. Al volver a iniciar sesión, se sincronizarán con la nube.</p>
+    <div class="row" style="gap:10px">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-danger" style="flex:1" onclick="closeModal();signOut()">Cerrar sesión</button>
+    </div>
+  `);
+}
+async function syncNow(){
+  if(!supabase || !currentUser){ toast("Inicia sesión primero","info"); return; }
+  toast("🔄 Sincronizando…","info");
+  // Primero descarga, luego sube lo local si es más reciente
+  const remote = await syncDownload();
+  if(remote){
+    const changed = mergeServerData(remote.data, remote.serverUpdatedAt);
+    if(changed){
+      render();
+      toast("☁️ Datos del servidor cargados","success");
+    } else {
+      // Local más reciente: ya se programó la subida
+      await syncUpload();
+      toast("☁️ Datos subidos a la nube","success");
+    }
+  } else {
+    await syncUpload();
+    toast("☁️ Datos subidos a la nube","success");
+  }
+  render();
+}
+
+function seedExample(){
+  const g = {
+    id:uid(), name:"Aprender Guitarra", description:"Mi viaje para tocar canciones que amo",
+    category:"Hobby", color:COLORS[2], icon:"🎸", date:"", status:"pending", favorite:true,
+    createdAt:Date.now(),
+    worlds:[
+      { id:uid(), name:"Mundo 1 - Fundamentos", description:"Acordes básicos y ritmo", color:COLORS[2], icon:"🌍",
+        levels:[
+          { id:uid(), name:"Afinar la guitarra", target:1, unit:"vez", category:"Hobby", difficulty:"Fácil", effort:"Poco", xpReward:10, coinReward:5, status:"completed", notes:"", repeatable:false, icon:"⭐", completions:[{id:uid(),date:new Date(Date.now()-864e5*2).toISOString(),amount:1,type:"Hobby",effort:"Poco",difficulty:"Fácil",notes:"Por fin!",xpEarned:10,coinsEarned:5}] },
+          { id:uid(), name:"Acorde Do mayor", target:5, unit:"repeticiones", category:"Hobby", difficulty:"Fácil", effort:"Medio", xpReward:15, coinReward:8, status:"completed", notes:"", repeatable:false, icon:"⭐", completions:[{id:uid(),date:new Date(Date.now()-864e5).toISOString(),amount:5,type:"Hobby",effort:"Poco",difficulty:"Fácil",notes:"",xpEarned:18,coinsEarned:10}] },
+          { id:uid(), name:"Acorde Sol mayor", target:5, unit:"repeticiones", category:"Hobby", difficulty:"Medio", effort:"Medio", xpReward:20, coinReward:10, status:"in-progress", notes:"", repeatable:false, icon:"⭐", completions:[] },
+          { id:uid(), name:"Acorde Re mayor", target:5, unit:"repeticiones", category:"Hobby", difficulty:"Medio", effort:"Medio", xpReward:20, coinReward:10, status:"pending", notes:"", repeatable:false, icon:"⭐", completions:[] },
+          { id:uid(), name:"Cambios Do-Sol", target:10, unit:"cambios", category:"Hobby", difficulty:"Difícil", effort:"Bastante", xpReward:30, coinReward:15, status:"pending", notes:"Empieza lento", repeatable:true, icon:"🎯", completions:[] }
+        ]
+      },
+      { id:uid(), name:"Mundo 2 - Primeras canciones", description:"Canciones simples con 3-4 acordes", color:COLORS[3], icon:"🌙",
+        levels:[
+          { id:uid(), name:"Canción: Knockin' on Heaven's Door", target:1, unit:"toca", category:"Hobby", difficulty:"Medio", effort:"Bastante", xpReward:40, coinReward:20, status:"pending", notes:"", repeatable:true, icon:"🎸", completions:[] },
+          { id:uid(), name:"Canción: Wish You Were Here", target:1, unit:"toca", category:"Hobby", difficulty:"Difícil", effort:"Mucho", xpReward:60, coinReward:30, status:"pending", notes:"", repeatable:true, icon:"🎸", completions:[] }
+        ]
+      }
+    ]
+  };
+  state.goals.push(g);
+  // Ajustar XP/coins por los completados precargados
+  state.user.totalXP = 28;
+  state.user.totalCoins = 15;
+  state.user.level = levelFromXP(28);
+  state.history.push(
+    {id:uid(),date:new Date(Date.now()-864e5*2).toISOString(),type:"complete",description:"Completó \"Afinar la guitarra\"",xp:10,coin:5,entity:{type:"level",id:""}},
+    {id:uid(),date:new Date(Date.now()-864e5).toISOString(),type:"complete",description:"Completó \"Acorde Do mayor\"",xp:18,coin:10,entity:{type:"level",id:""}}
+  );
+  save();
+}
+
+// Exponer funciones globales
+window.navigate = navigate;
+window.back = back;
+window.openGoalEditor = openGoalEditor;
+window.saveGoal = saveGoal;
+window.openWorldEditor = openWorldEditor;
+window.saveWorld = saveWorld;
+window.openLevelEditor = openLevelEditor;
+window.saveLevel = saveLevel;
+window.openLevelMenu = openLevelMenu;
+window.openWorldMenu = openWorldMenu;
+window.openGoalMenu = openGoalMenu;
+window.toggleFavorite = toggleFavorite;
+window.duplicateGoal = duplicateGoal;
+window.duplicateWorld = duplicateWorld;
+window.duplicateLevel = duplicateLevel;
+window.confirmDeleteGoal = confirmDeleteGoal;
+window.confirmDeleteWorld = confirmDeleteWorld;
+window.confirmDeleteLevel = confirmDeleteLevel;
+window.deleteGoal = deleteGoal;
+window.deleteWorld = deleteWorld;
+window.deleteLevel = deleteLevel;
+window.markGoalStatus = markGoalStatus;
+window.exportGoal = exportGoal;
+window.setLevelStatus = setLevelStatus;
+window.openCompleteModal = openCompleteModal;
+window.completeLevel = completeLevel;
+window.unmarkCompletion = unmarkCompletion;
+window.updateRewardPreview = updateRewardPreview;
+window.setStatsRange = setStatsRange;
+window.setGoalFilter = setGoalFilter;
+window.setGoalSort = setGoalSort;
+window.updateGoalSearch = updateGoalSearch;
+window.setHistoryFilter = setHistoryFilter;
+window.updateHistorySearch = updateHistorySearch;
+window.confirmClearHistory = confirmClearHistory;
+window.clearHistory = clearHistory;
+window.buyItem = buyItem;
+window.activateTheme = activateTheme;
+window.setAvatar = setAvatar;
+window.openCustomRewardEditor = openCustomRewardEditor;
+window.saveCustomReward = saveCustomReward;
+window.redeemReward = redeemReward;
+window.editCustomReward = openCustomRewardEditor;
+window.saveName = saveName;
+window.toggleDark = toggleDark;
+window.toggleSetting = toggleSetting;
+window.exportAll = exportAll;
+window.importAll = importAll;
+window.confirmReset = confirmReset;
+window.resetAll = resetAll;
+window.restartTutorial = restartTutorial;
+window.nextTutorial = nextTutorial;
+window.skipTutorial = skipTutorial;
+window.closeModal = closeModal;
+window.toast = toast;
+// Supabase auth + sync
+window.openAuthModal = openAuthModal;
+window.switchAuth = switchAuth;
+window.submitAuth = submitAuth;
+window.signOut = signOut;
+window.confirmSignOut = confirmSignOut;
+window.syncNow = syncNow;
+window.handleSyncClick = handleSyncClick;
+
+// Arrancar
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
